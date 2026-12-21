@@ -368,7 +368,7 @@ class AuditStreamAllocator(models.Model):
 
 
 class ActorAssertionJti(models.Model):
-    jti = models.UUIDField(primary_key=True)
+    jti = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     actor = models.ForeignKey(UserIdentity, on_delete=models.PROTECT, related_name="assertion_jtis")
     issued_at = models.DateTimeField()
     expires_at = models.DateTimeField()
