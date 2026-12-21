@@ -73,6 +73,16 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-runtime.txt
+      - name: Create and verify least-privilege runtime role
+        env:
+          PGHOST: 127.0.0.1
+          PGPASSWORD: saferoad-ci-only
+          POSTGRES_USER: saferoad
+          POSTGRES_DB: saferoad_test
+          SAFEROAD_RUNTIME_PASSWORD: ci-runtime-only
+        run: |
+          ./db/init/01_roles.sh
+          PGPASSWORD=ci-runtime-only psql -h 127.0.0.1 -U saferoad_runtime -d saferoad_test -c "SET ROLE saferoad_app; SELECT current_user;"
       - name: Prepare PostGIS and CITEXT test templates
         run: |
           PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d template_postgis -c "CREATE EXTENSION IF NOT EXISTS citext;"

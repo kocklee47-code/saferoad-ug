@@ -372,7 +372,6 @@ CREATE POLICY black_spot_runs_app_select ON public.black_spot_runs
             SELECT 1 FROM public.black_spot_run_organisations AS bo
             WHERE bo.run_id = black_spot_runs.id
               AND bo.organisation_id = ANY(app_private.current_actor_org_ids())
-              AND app_private.actor_has_org_capability(bo.organisation_id, 'blackspot.read_inputs')
         )
     );
 CREATE POLICY black_spot_run_inputs_app_select ON public.black_spot_run_inputs

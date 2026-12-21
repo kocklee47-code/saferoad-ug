@@ -1,10 +1,11 @@
 import hashlib
 
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY, authenticate, logout
 from django.core.cache import cache
 from django.db import connection
-from django.middleware.csrf import get_token
+from django.middleware.csrf import get_token, rotate_token
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
@@ -16,6 +17,20 @@ from .models import CrashReport, CRASH_SEVERITIES, VERIFICATION_STATES
 
 
 _RATE_WINDOW_SECONDS = 300
+
+
+def _establish_login_session(request, user):
+    user_key = user._meta.pk.value_to_string(user)
+    existing_user_key = request.session.get(SESSION_KEY)
+    if existing_user_key and existing_user_key != user_key:
+        request.session.flush()
+    else:
+        request.session.cycle_key()
+    request.session[SESSION_KEY] = user_key
+    request.session[BACKEND_SESSION_KEY] = user.backend
+    request.session[HASH_SESSION_KEY] = user.get_session_auth_hash()
+    request.user = user
+    rotate_token(request)
 
 
 def _rate_keys(request, identifier):
@@ -104,7 +119,7 @@ class LoginView(APIView):
 
         cache.delete(keys["pair"])
         cache.delete(keys["account"])
-        login(request, user)
+        _establish_login_session(request, user)
         return Response({
             "user": {
                 "id": str(user.id),
@@ -158,13 +173,13 @@ class ReportListView(APIView):
             queryset = queryset.filter(verification_status=verification)
         if after:
             value = parse_datetime(after)
-            if value is None:
-                return Response({"detail": "Invalid occurred_after datetime."}, status=400)
+            if value is None or timezone.is_naive(value):
+                return Response({"detail": "occurred_after must be an ISO-8601 datetime with timezone."}, status=400)
             queryset = queryset.filter(occurred_at__gte=value)
         if before:
             value = parse_datetime(before)
-            if value is None:
-                return Response({"detail": "Invalid occurred_before datetime."}, status=400)
+            if value is None or timezone.is_naive(value):
+                return Response({"detail": "occurred_before must be an ISO-8601 datetime with timezone."}, status=400)
             queryset = queryset.filter(occurred_at__lte=value)
 
         try:

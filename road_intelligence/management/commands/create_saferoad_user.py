@@ -51,6 +51,8 @@ class Command(BaseCommand):
             raise CommandError(f"Unknown capabilities: {', '.join(sorted(unknown))}")
         if capabilities and not role_code:
             raise CommandError("--capability requires --role-code.")
+        if options["global_role"] and not role_code:
+            raise CommandError("--global-role requires --role-code.")
         if role_code and not options["organisation_id"] and not options["global_role"]:
             raise CommandError("Global role assignment requires the explicit --global-role flag.")
         if options["organisation_id"] and options["global_role"]:

@@ -24,4 +24,5 @@ class HealthEndpointTests(TestCase):
             "status": "ready",
             "database": "ok",
             "spatial_extension": "ok",
+            "cache": "ok",
         })

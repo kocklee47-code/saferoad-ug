@@ -77,6 +77,10 @@ GRANT EXECUTE ON FUNCTION app_private.auth_lookup_user_by_id(uuid) TO saferoad_a
 GRANT SELECT (session_token, revoked_at) ON public.session_identity TO saferoad_writer_owner;
 GRANT UPDATE (revoked_at) ON public.session_identity TO saferoad_writer_owner;
 
+CREATE POLICY session_identity_writer_current_select ON public.session_identity
+    FOR SELECT TO saferoad_writer_owner
+    USING (session_token = app_private.current_session_token());
+
 CREATE POLICY session_identity_writer_revoke ON public.session_identity
     FOR UPDATE TO saferoad_writer_owner
     USING (
@@ -117,6 +121,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.django_session TO saferoad_app;
 REVERSE_SQL = r"""
 DROP POLICY IF EXISTS users_auth_lookup ON public.users;
 DROP POLICY IF EXISTS session_identity_writer_revoke ON public.session_identity;
+DROP POLICY IF EXISTS session_identity_writer_current_select ON public.session_identity;
 DROP FUNCTION IF EXISTS app_private.auth_lookup_user(text);
 DROP FUNCTION IF EXISTS app_private.auth_lookup_user_by_id(uuid);
 DROP FUNCTION IF EXISTS app_private.revoke_current_trusted_actor_session();
