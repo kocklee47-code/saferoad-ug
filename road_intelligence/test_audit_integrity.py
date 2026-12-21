@@ -52,9 +52,22 @@ class AuditSequenceReservationTests(TransactionTestCase):
                     "SELECT app_private.establish_trusted_actor(%s, %s, %s)",
                     [str(self.user.id), str(uuid.uuid4()), timezone.now() + timedelta(minutes=2)],
                 )
+                key = str(uuid.uuid4())
+                owner = uuid.uuid4()
                 cursor.execute(
-                    "SELECT sequence_number, previous_hash FROM app_private.reserve_audit_sequence(%s)",
-                    ["org:" + str(self.organisation.id)],
+                    "SELECT result_state, owner_token, fencing_generation "
+                    "FROM app_private.reserve_idempotency_key(%s, %s, %s, %s, %s, %s)",
+                    [
+                        "organisation", str(self.organisation.id), "POST:/api/v1/reports",
+                        key, "a" * 64, str(owner),
+                    ],
+                )
+                reservation = cursor.fetchone()
+                self.assertEqual(reservation[0], "reserved")
+                cursor.execute(
+                    "SELECT sequence_number, previous_hash "
+                    "FROM app_private.reserve_audit_sequence(%s, %s, %s)",
+                    ["org:" + str(self.organisation.id), key, str(owner)],
                 )
                 return cursor.fetchone()
 

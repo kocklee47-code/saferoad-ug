@@ -217,7 +217,11 @@ END
 $fn$;
 
 
-CREATE OR REPLACE FUNCTION app_private.reserve_audit_sequence(p_stream_id text)
+CREATE OR REPLACE FUNCTION app_private.reserve_audit_sequence(
+    p_stream_id text,
+    p_idempotency_key text,
+    p_owner_token uuid
+)
 RETURNS TABLE(sequence_number bigint, previous_hash text)
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -232,6 +236,7 @@ DECLARE
     v_last_hash text;
     v_previous_hash text;
     v_expected bigint;
+    v_org_id uuid;
 BEGIN
     IF app_private.current_trusted_actor_id() IS NULL THEN
         RAISE EXCEPTION 'trusted actor context required' USING ERRCODE = '42501';
@@ -622,17 +627,17 @@ END
 $fn$;
 
 ALTER FUNCTION app_private.reserve_idempotency_key(text, text, text, text, text, uuid, integer) OWNER TO saferoad_writer_owner;
-ALTER FUNCTION app_private.reserve_audit_sequence(text) OWNER TO saferoad_writer_owner;
+ALTER FUNCTION app_private.reserve_audit_sequence(text, text, uuid) OWNER TO saferoad_writer_owner;
 ALTER FUNCTION app_private.commit_crash_report(jsonb, jsonb, jsonb, bytea) OWNER TO saferoad_writer_owner;
 ALTER FUNCTION app_private.enforce_audit_log_outbox_pair() OWNER TO saferoad_writer_owner;
 REVOKE CREATE ON SCHEMA app_private FROM saferoad_writer_owner;
 
 REVOKE ALL ON FUNCTION app_private.reserve_idempotency_key(text, text, text, text, text, uuid, integer) FROM PUBLIC;
-REVOKE ALL ON FUNCTION app_private.reserve_audit_sequence(text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION app_private.reserve_audit_sequence(text, text, uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app_private.commit_crash_report(jsonb, jsonb, jsonb, bytea) FROM PUBLIC;
 REVOKE ALL ON FUNCTION app_private.enforce_audit_log_outbox_pair() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app_private.reserve_idempotency_key(text, text, text, text, text, uuid, integer) TO saferoad_app;
-GRANT EXECUTE ON FUNCTION app_private.reserve_audit_sequence(text) TO saferoad_app;
+GRANT EXECUTE ON FUNCTION app_private.reserve_audit_sequence(text, text, uuid) TO saferoad_app;
 GRANT EXECUTE ON FUNCTION app_private.commit_crash_report(jsonb, jsonb, jsonb, bytea) TO saferoad_app;
 
 CREATE CONSTRAINT TRIGGER audit_log_outbox_pair_from_log
@@ -651,7 +656,7 @@ DROP TRIGGER IF EXISTS audit_log_outbox_pair_from_log ON public.audit_log;
 DROP TRIGGER IF EXISTS audit_log_outbox_pair_from_outbox ON public.audit_outbox;
 DROP FUNCTION IF EXISTS app_private.enforce_audit_log_outbox_pair();
 DROP FUNCTION IF EXISTS app_private.commit_crash_report(jsonb, jsonb, jsonb, bytea);
-DROP FUNCTION IF EXISTS app_private.reserve_audit_sequence(text);
+DROP FUNCTION IF EXISTS app_private.reserve_audit_sequence(text, text, uuid);
 DROP FUNCTION IF EXISTS app_private.reserve_idempotency_key(text, text, text, text, text, uuid, integer);
 DROP POLICY IF EXISTS organisations_writer_select ON public.organisations;
 DROP POLICY IF EXISTS crash_reports_writer_select ON public.crash_reports;
