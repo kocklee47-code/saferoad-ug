@@ -22,6 +22,7 @@ ALTER ROLE saferoad_writer_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOI
 CREATE SCHEMA IF NOT EXISTS app_private AUTHORIZATION security_helpers_owner;
 ALTER SCHEMA app_private OWNER TO security_helpers_owner;
 REVOKE ALL ON SCHEMA app_private FROM PUBLIC;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO saferoad_app, security_helpers_owner, saferoad_writer_owner;
 GRANT USAGE ON SCHEMA app_private TO saferoad_app, security_helpers_owner, saferoad_writer_owner;
 GRANT CREATE ON SCHEMA app_private TO saferoad_writer_owner;
@@ -409,6 +410,15 @@ BEGIN
         SELECT schemaname, tablename, policyname
         FROM pg_policies
         WHERE schemaname = 'public'
+          AND tablename = ANY (ARRAY[
+            'organisations','users','roles','user_roles','crash_reports',
+            'crash_location_originals','crash_location_corrections','crash_report_versions',
+            'verification_events','crash_parties','crash_casualties','evidence',
+            'audit_log','audit_outbox','idempotency_keys','audit_stream_allocator',
+            'actor_assertion_jti','session_identity','import_batches','black_spot_runs',
+            'black_spot_run_inputs','black_spot_run_organisations',
+            'data_subject_requests','sensitive_export_requests'
+          ])
     LOOP
         EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', p.policyname, p.schemaname, p.tablename);
     END LOOP;
