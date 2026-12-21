@@ -35,7 +35,8 @@ class RLSIsolationTests(TestCase):
                 "SELECT app_private.establish_trusted_actor(%s, %s, %s)",
                 [str(actor_id), str(token_jti), expires],
             )
-            return uuid.UUID(cursor.fetchone()[0])
+            token = cursor.fetchone()[0]
+            return token if isinstance(token, uuid.UUID) else uuid.UUID(str(token))
 
     def test_actor_sees_only_own_organisation_reports(self):
         self.establish_as_app(self.user_a.id)
