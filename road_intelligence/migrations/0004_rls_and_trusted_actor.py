@@ -77,7 +77,7 @@ AS $fn$
       AND ur.organisation_id IS NOT NULL
 $fn$;
 
-CREATE OR REPLACE FUNCTION app_private.actor_has_global_role(p_role_code text)
+CREATE OR REPLACE FUNCTION app_private.actor_has_global_capability(p_capability_code text)
 RETURNS boolean
 LANGUAGE sql
 STABLE
@@ -91,11 +91,11 @@ AS $fn$
         WHERE ur.user_id = app_private.current_trusted_actor_id()
           AND ur.organisation_id IS NULL
           AND ur.revoked_at IS NULL
-          AND r.code = p_role_code
+          AND r.capabilities ? p_capability_code
     )
 $fn$;
 
-CREATE OR REPLACE FUNCTION app_private.actor_has_org_role(p_organisation_id uuid, p_role_code text)
+CREATE OR REPLACE FUNCTION app_private.actor_has_org_capability(p_organisation_id uuid, p_capability_code text)
 RETURNS boolean
 LANGUAGE sql
 STABLE
@@ -115,8 +115,8 @@ $fn$;
 
 ALTER FUNCTION app_private.current_trusted_actor_id() OWNER TO security_helpers_owner;
 ALTER FUNCTION app_private.current_actor_org_ids() OWNER TO security_helpers_owner;
-ALTER FUNCTION app_private.actor_has_global_role(text) OWNER TO security_helpers_owner;
-ALTER FUNCTION app_private.actor_has_org_role(uuid, text) OWNER TO security_helpers_owner;
+ALTER FUNCTION app_private.actor_has_global_capability(text) OWNER TO security_helpers_owner;
+ALTER FUNCTION app_private.actor_has_org_capability(uuid, text) OWNER TO security_helpers_owner;
 
 CREATE OR REPLACE FUNCTION app_private.establish_trusted_actor(
     p_actor_id uuid,
@@ -173,8 +173,8 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA app_private FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION app_private.current_session_token() TO saferoad_app, security_helpers_owner, saferoad_writer_owner;
 GRANT EXECUTE ON FUNCTION app_private.current_trusted_actor_id() TO saferoad_app, saferoad_writer_owner;
 GRANT EXECUTE ON FUNCTION app_private.current_actor_org_ids() TO saferoad_app, saferoad_writer_owner;
-GRANT EXECUTE ON FUNCTION app_private.actor_has_global_role(text) TO saferoad_app, saferoad_writer_owner;
-GRANT EXECUTE ON FUNCTION app_private.actor_has_org_role(uuid, text) TO saferoad_app, saferoad_writer_owner;
+GRANT EXECUTE ON FUNCTION app_private.actor_has_global_capability(text) TO saferoad_app, saferoad_writer_owner;
+GRANT EXECUTE ON FUNCTION app_private.actor_has_org_capability(uuid, text) TO saferoad_app, saferoad_writer_owner;
 GRANT EXECUTE ON FUNCTION app_private.establish_trusted_actor(uuid, uuid, timestamptz) TO saferoad_app;
 
 GRANT SELECT ON public.session_identity, public.user_roles, public.roles TO security_helpers_owner;
@@ -241,10 +241,10 @@ CREATE POLICY users_app_select ON public.users
     FOR SELECT TO saferoad_app
     USING (
         id = app_private.current_trusted_actor_id()
-        OR app_private.actor_has_global_role('user.manage')
+        OR app_private.actor_has_global_capability('user.manage')
         OR (
             organisation_id = ANY(app_private.current_actor_org_ids())
-            AND app_private.actor_has_org_role(organisation_id, 'user.manage')
+            AND app_private.actor_has_org_capability(organisation_id, 'user.manage')
         )
     );
 CREATE POLICY users_writer_lookup ON public.users
@@ -460,7 +460,7 @@ DROP SCHEMA IF EXISTS app_private CASCADE;
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("road_intelligence", "0002_remove_crashreport_import_batch_id_actorassertionjti_and_more"),
+        ("road_intelligence", "0003_role_capabilities"),
     ]
 
     operations = [
