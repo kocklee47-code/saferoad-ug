@@ -131,7 +131,6 @@ AS $fn$
 DECLARE
     v_now timestamptz := clock_timestamp();
     v_token uuid;
-    v_rows integer;
 BEGIN
     IF p_actor_id IS NULL OR p_jti IS NULL OR p_expires_at IS NULL
        OR p_expires_at <= v_now
@@ -147,14 +146,13 @@ BEGIN
         RAISE EXCEPTION 'actor is inactive or unknown' USING ERRCODE = '28000';
     END IF;
 
-    INSERT INTO public.actor_assertion_jti (jti, actor_id, issued_at, expires_at)
-    VALUES (p_jti, p_actor_id, v_now, p_expires_at)
-    ON CONFLICT (jti) DO NOTHING;
-
-    GET DIAGNOSTICS v_rows = ROW_COUNT;
-    IF v_rows <> 1 THEN
-        RAISE EXCEPTION 'actor assertion replay detected' USING ERRCODE = '28000';
-    END IF;
+    BEGIN
+        INSERT INTO public.actor_assertion_jti (jti, actor_id, issued_at, expires_at)
+        VALUES (p_jti, p_actor_id, v_now, p_expires_at);
+    EXCEPTION
+        WHEN unique_violation THEN
+            RAISE EXCEPTION 'actor assertion replay detected' USING ERRCODE = '28000';
+    END;
 
     v_token := gen_random_uuid();
     INSERT INTO public.session_identity (
