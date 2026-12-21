@@ -28,7 +28,7 @@ SafeRoad UG is a privately operated road-safety intelligence platform concept fo
 | Initial domain schema | CI-tested | Organisations, users, roles/grants, reports, locations, versions, verification, parties/casualties, evidence, audit/outbox, idempotency, imports, session/JTI, black-spot runs, data-subject requests and sensitive exports. |
 | Database migrations | CI-tested | Migrations 0001 and 0002 applied successfully on PostgreSQL/PostGIS. Composite report/version integrity constraints pass. |
 | Audit integrity | CI-tested | R14 canonical SHA-256 vector, NULL-vs-empty framing and vehicle-reference HMAC tests passed. |
-| Automated checks | <badge color="success">21 tests passed</badge> | GitHub Actions run 50924747636; Django checks and migration-state checks also passed. |
+| Automated checks | **21 tests passed** | GitHub Actions run 50924747636; Django checks and migration-state checks also passed. |
 | RLS and controlled procedures | Not implemented | Tenant policies, helper functions, immutable triggers, idempotency fencing and deferred audit/outbox equality remain. |
 | Interactive development environment | Configured; owner launch required | Codespaces devcontainer committed; actual Codespace not yet created or runtime-tested. |
 | Production deployment | Not ready | No complete domain API, RLS qualification, operational infrastructure or pilot authorisation. |
