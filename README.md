@@ -6,9 +6,9 @@ A privately operated road-safety intelligence platform concept for Uganda, inten
 
 ## Phase 1 — Road Intelligence
 
-The initial scope covers structured incident reporting, provenance, verification workflows, offline-capable intake, geospatial risk analysis, dashboards, controlled exports, import validation, organisation-scoped access and auditable operations.
+Structured incident reporting, provenance, verification, offline-capable intake, geospatial risk analysis, dashboards, controlled exports, import validation, organisation-scoped access and auditable operations.
 
-Camera AI, driver monitoring, fines/payments, mandatory native Android delivery, USSD and a public statistics portal are outside the initial scope.
+Out of initial scope: camera AI, driver monitoring, fines/payments, mandatory native Android, USSD, public statistics portal and punitive enforcement.
 
 ## Specifications and governance
 
@@ -24,12 +24,13 @@ Camera AI, driver monitoring, fines/payments, mandatory native Android delivery,
 
 - [Backend development runbook](README-DEV.md)
 - Django / GeoDjango service foundation
-- PostgreSQL / PostGIS connection and readiness probe
-- Dockerfile and Docker Compose development stack
+- PostgreSQL / PostGIS Compose stack
 - GitHub Actions PostgreSQL/PostGIS CI workflow
+- GitHub Codespaces development-container configuration
+- R14-01 canonical audit-hash utility and test vector
 
-The current API exposes health probes only. Incident reporting, identity, organisation isolation, verification, audit, imports, analytics, evidence and black-spot workflows are not implemented yet.
+The current API exposes health probes only. Incident reporting, identity, organisation isolation, verification, audit persistence, imports, analytics, evidence and black-spot workflows are not implemented yet.
 
 ## Important limitations
 
-The synthetic demonstrator is not a production system. The backend foundation is not yet runtime-tested. D1 owner approval does not constitute independent review or executed PostgreSQL security-test evidence. No real crash or personal data should be used. See [implementation gates](docs/IMPLEMENTATION_GATES.md) before treating any capability as complete or release-ready.
+The synthetic demonstrator is not production software. The backend foundation and CI run are not yet verified as passing. D1 owner approval does not constitute independent review or executed PostgreSQL security-test evidence. No real crash or personal data should be used.
