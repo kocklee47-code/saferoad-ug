@@ -241,7 +241,11 @@ CREATE POLICY users_app_select ON public.users
     FOR SELECT TO saferoad_app
     USING (
         id = app_private.current_trusted_actor_id()
-        OR app_private.actor_has_global_role('user.read_all')
+        OR app_private.actor_has_global_role('user.manage')
+        OR (
+            organisation_id = ANY(app_private.current_actor_org_ids())
+            AND app_private.actor_has_org_role(organisation_id, 'user.manage')
+        )
     );
 CREATE POLICY users_writer_lookup ON public.users
     FOR SELECT TO saferoad_writer_owner
@@ -262,7 +266,11 @@ CREATE POLICY user_roles_app_select ON public.user_roles
     FOR SELECT TO saferoad_app
     USING (
         user_id = app_private.current_trusted_actor_id()
-        OR app_private.actor_has_global_role('role.read_all')
+        OR app_private.actor_has_global_role('role.grant')
+        OR (
+            organisation_id = ANY(app_private.current_actor_org_ids())
+            AND app_private.actor_has_org_role(organisation_id, 'role.grant')
+        )
     );
 
 CREATE POLICY roles_helper_select ON public.roles
@@ -297,7 +305,6 @@ CREATE POLICY organisations_app_select ON public.organisations
     FOR SELECT TO saferoad_app
     USING (
         id = ANY(app_private.current_actor_org_ids())
-        OR app_private.actor_has_global_role('org.read_all')
     );
 
 CREATE POLICY crash_reports_app_select ON public.crash_reports
@@ -305,7 +312,7 @@ CREATE POLICY crash_reports_app_select ON public.crash_reports
     USING (
         organisation_id = ANY(app_private.current_actor_org_ids())
         OR (organisation_id IS NULL AND app_private.actor_has_global_role('report.read_unassigned'))
-        OR app_private.actor_has_global_role('report.read_all')
+        OR app_private.actor_has_global_role('report.read')
     );
 
 CREATE POLICY crash_location_originals_app_select ON public.crash_location_originals
@@ -363,7 +370,7 @@ CREATE POLICY data_subject_requests_app_select ON public.data_subject_requests
         requested_by_id = app_private.current_trusted_actor_id()
         OR (
             organisation_id = ANY(app_private.current_actor_org_ids())
-            AND app_private.actor_has_org_role(organisation_id, 'privacy.manage')
+            AND app_private.actor_has_org_role(organisation_id, 'data_subject_request.manage')
         )
     );
 CREATE POLICY sensitive_export_requests_app_select ON public.sensitive_export_requests
@@ -373,7 +380,7 @@ CREATE POLICY sensitive_export_requests_app_select ON public.sensitive_export_re
         OR approved_by_id = app_private.current_trusted_actor_id()
         OR (
             organisation_id = ANY(app_private.current_actor_org_ids())
-            AND app_private.actor_has_org_role(organisation_id, 'export.manage')
+            AND app_private.actor_has_org_role(organisation_id, 'export.read_sensitive')
         )
     );
 
