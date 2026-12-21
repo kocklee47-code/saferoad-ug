@@ -266,10 +266,10 @@ CREATE POLICY user_roles_app_select ON public.user_roles
     FOR SELECT TO saferoad_app
     USING (
         user_id = app_private.current_trusted_actor_id()
-        OR app_private.actor_has_global_role('role.grant')
+        OR app_private.actor_has_global_capability('role.grant')
         OR (
             organisation_id = ANY(app_private.current_actor_org_ids())
-            AND app_private.actor_has_org_role(organisation_id, 'role.grant')
+            AND app_private.actor_has_org_capability(organisation_id, 'role.grant')
         )
     );
 
@@ -298,7 +298,7 @@ CREATE POLICY roles_app_select ON public.roles
             WHERE ur.user_id = app_private.current_trusted_actor_id()
               AND ur.revoked_at IS NULL
         )
-        OR app_private.actor_has_global_role('role.read_all')
+        OR app_private.actor_has_global_capability('role.grant')
     );
 
 CREATE POLICY organisations_app_select ON public.organisations
@@ -311,8 +311,8 @@ CREATE POLICY crash_reports_app_select ON public.crash_reports
     FOR SELECT TO saferoad_app
     USING (
         organisation_id = ANY(app_private.current_actor_org_ids())
-        OR (organisation_id IS NULL AND app_private.actor_has_global_role('report.read_unassigned'))
-        OR app_private.actor_has_global_role('report.read')
+        OR (organisation_id IS NULL AND app_private.actor_has_global_capability('report.read_unassigned'))
+        OR app_private.actor_has_global_capability('report.read')
     );
 
 CREATE POLICY crash_location_originals_app_select ON public.crash_location_originals
@@ -370,7 +370,7 @@ CREATE POLICY data_subject_requests_app_select ON public.data_subject_requests
         requested_by_id = app_private.current_trusted_actor_id()
         OR (
             organisation_id = ANY(app_private.current_actor_org_ids())
-            AND app_private.actor_has_org_role(organisation_id, 'data_subject_request.manage')
+            AND app_private.actor_has_org_capability(organisation_id, 'data_subject_request.manage')
         )
     );
 CREATE POLICY sensitive_export_requests_app_select ON public.sensitive_export_requests
@@ -380,13 +380,13 @@ CREATE POLICY sensitive_export_requests_app_select ON public.sensitive_export_re
         OR approved_by_id = app_private.current_trusted_actor_id()
         OR (
             organisation_id = ANY(app_private.current_actor_org_ids())
-            AND app_private.actor_has_org_role(organisation_id, 'export.read_sensitive')
+            AND app_private.actor_has_org_capability(organisation_id, 'export.read_sensitive')
         )
     );
 
 CREATE POLICY audit_log_app_select ON public.audit_log
     FOR SELECT TO saferoad_app
-    USING (app_private.actor_has_global_role('audit.read'));
+    USING (app_private.actor_has_global_capability('audit.read'));
 
 CREATE POLICY idempotency_keys_app_select ON public.idempotency_keys
     FOR SELECT TO saferoad_app

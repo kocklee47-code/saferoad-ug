@@ -1,10 +1,12 @@
 import uuid
 
 from django.contrib.gis.db import models as gis_models
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 
 from .fields import CITextField
 
@@ -68,6 +70,48 @@ class UserIdentity(models.Model):
     updated_at = models.DateTimeField(default=timezone.now)
     deleted_at = models.DateTimeField(null=True, blank=True)
 
+    @property
+    def is_authenticated(self):
+        return True
+
+    @property
+    def is_anonymous(self):
+        return False
+
+    @property
+    def is_staff(self):
+        return False
+
+    @property
+    def is_superuser(self):
+        return False
+
+    def get_username(self):
+        return self.email or self.phone or str(self.pk)
+
+    def get_full_name(self):
+        return self.full_name or self.get_username()
+
+    def get_short_name(self):
+        return self.get_full_name()
+
+    def get_session_auth_hash(self):
+        return salted_hmac(
+            "django.contrib.auth.models.AbstractBaseUser.get_session_auth_hash",
+            self.password_hash or "",
+            secret=settings.SECRET_KEY,
+            algorithm="sha256",
+        ).hexdigest()
+
+    def has_perm(self, perm, obj=None):
+        return False
+
+    def has_module_perms(self, app_label):
+        return False
+
+    def __str__(self):
+        return self.get_full_name()
+
     class Meta:
         db_table = "users"
         constraints = [
@@ -82,6 +126,7 @@ class Role(models.Model):
     code = models.CharField(max_length=64, unique=True)
     name = models.CharField(max_length=128)
     description = models.TextField(null=True, blank=True)
+    capabilities = models.JSONField(default=list)
     is_system = models.BooleanField(default=False)
 
     class Meta:

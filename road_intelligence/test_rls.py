@@ -131,3 +131,13 @@ class RLSIsolationTests(TestCase):
             rows = cursor.fetchall()
         self.assertEqual(len(rows), len(names))
         self.assertTrue(all(row[1] and row[2] for row in rows))
+
+    def test_current_trusted_session_can_be_revoked_by_controlled_function(self):
+        self.establish_as_app(self.user_a.id)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT app_private.revoke_current_trusted_actor_session()")
+            self.assertTrue(cursor.fetchone()[0])
+            cursor.execute("SELECT app_private.current_trusted_actor_id()")
+            self.assertIsNone(cursor.fetchone()[0])
+            cursor.execute("SELECT COUNT(*) FROM public.crash_reports")
+            self.assertEqual(cursor.fetchone()[0], 0)
