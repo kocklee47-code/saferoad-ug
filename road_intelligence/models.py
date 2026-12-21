@@ -27,6 +27,7 @@ CASUALTY_SEVERITIES = [("killed", "Killed"), ("injured_serious", "Serious injury
 EVIDENCE_SCAN_STATES = [("pending", "Pending"), ("clean", "Clean"), ("quarantined", "Quarantined"), ("error", "Error")]
 IDEMPOTENCY_SCOPE_TYPES = [("user", "User"), ("anonymous", "Anonymous"), ("organisation", "Organisation")]
 IDEMPOTENCY_STATES = [("in_progress", "In progress"), ("completed", "Completed")]
+OUTBOX_DELIVERY_STATES = [("pending", "Pending"), ("delivered", "Delivered"), ("dead_letter", "Dead letter")]
 
 
 class Organisation(models.Model):
@@ -246,7 +247,7 @@ class CrashCasualty(models.Model):
     class Meta:
         db_table = "crash_casualties"
         constraints = [
-            models.CheckConstraint(condition=Q(severity__in=[x[0] for x in SEVERITIES]), name="ck_casualty_severity"),
+            models.CheckConstraint(condition=Q(severity__in=[x[0] for x in CASUALTY_SEVERITIES]), name="ck_casualty_severity"),
         ]
 
 
@@ -269,7 +270,7 @@ class Evidence(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(size_bytes__gte=0), name="ck_evidence_size_nonnegative"),
             models.CheckConstraint(condition=Q(checksum_sha256__regex=r"^[0-9a-f]{64}$"), name="ck_evidence_sha256_format"),
-            models.CheckConstraint(condition=Q(malware_scan_status__in=[x[0] for x in SCAN_STATES]), name="ck_evidence_scan_state"),
+            models.CheckConstraint(condition=Q(malware_scan_status__in=[x[0] for x in EVIDENCE_SCAN_STATES]), name="ck_evidence_scan_state"),
         ]
 
 
@@ -317,7 +318,7 @@ class AuditOutbox(models.Model):
             models.CheckConstraint(condition=Q(sequence_number__gte=1), name="ck_audit_outbox_sequence_positive"),
             models.CheckConstraint(condition=Q(previous_hash__regex=r"^[0-9a-f]{64}$"), name="ck_outbox_prev_hash_format"),
             models.CheckConstraint(condition=Q(event_hash__regex=r"^[0-9a-f]{64}$"), name="ck_outbox_event_hash_format"),
-            models.CheckConstraint(condition=Q(delivery_status__in=[x[0] for x in DELIVERY_STATES]), name="ck_outbox_delivery_state"),
+            models.CheckConstraint(condition=Q(delivery_status__in=[x[0] for x in OUTBOX_DELIVERY_STATES]), name="ck_outbox_delivery_state"),
         ]
 
 
