@@ -6,8 +6,8 @@
 | G1 — D1 specification | Complete R13 baseline + R14 corrections and owner decision | **OWNER-APPROVED IMPLEMENTATION BASELINE**; original V1.1 source and independent review outstanding |
 | G2 — D2–D10 specifications | API, workflow, endpoints, roles, security, QA, infrastructure, governance and business specifications | **CONSOLIDATED AND COMMITTED**; legal/domain open decisions remain gated |
 | G3 — Development environment | Supported reproducible environment with DB/dependency setup | **CONFIGURED; OWNER LAUNCH REQUIRED** — Codespaces devcontainer and ephemeral CI runner |
-| G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — core schema and two migrations committed; APIs/RLS/procedures incomplete |
-| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests executed | **PARTIAL** — 21 unit/database-constraint tests passed; RLS, idempotency concurrency, audit/outbox and privacy integration tests absent |
+| G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — domain schema and RLS/session context implemented; application auth, APIs and controlled write procedures incomplete |
+| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests executed | **PARTIAL** — 28 tests passed, including organisation read isolation, forced RLS, helper-role restrictions, replay rejection and direct-write denial; audit/outbox atomicity and full workflow tests absent |
 | G6 — Runtime and device verification | Browser/PWA and supported-device tests | **NOT STARTED** |
 | G7 — Security and operational readiness | Independent review, backup/restore, monitoring, incident response and secrets controls | **NOT STARTED** |
 | G8 — Pilot authorisation | Lawful basis, data governance and written institutional permissions | **NOT AUTHORISED** |
@@ -15,12 +15,12 @@
 
 ## Verification evidence
 
-- GitHub Actions run: 50924747636
-- Source revision: 998be908b4b8140836fe1c00af5a23ff3a25402e
+- GitHub Actions run: 50925848160
+- Source revision: 48403c666d0dfec7ae8a040a3e71d848dd41fa97
 - PostgreSQL 16 / PostGIS 3.4 service
-- 21 tests passed
+- 28 tests passed
 - Django system checks passed
-- Migrations 0001 and 0002 applied
+- Migrations 0001, 0002 and 0003 applied
 - makemigrations --check --dry-run reported no changes
 
 ## Gate rules
@@ -40,4 +40,4 @@ Record evidence ID, date/environment, source commit, command/action, expected an
 
 ## Current release statement
 
-SafeRoad UG is not a production release. The core schema and 21 tests are CI-verified. RLS, trusted session establishment, controlled write procedures, full API workflows, independent audit persistence, frontend/PWA, operational readiness and deployment qualification remain incomplete.
+SafeRoad UG is not a production release. The domain schema, forced RLS, trusted database session context and 28 tests are CI-verified. Application-side signed-assertion verification, login/session middleware, controlled report writes, report APIs, audit/outbox transactional enforcement, offline PWA, operational readiness and deployment qualification remain incomplete.
