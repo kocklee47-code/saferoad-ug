@@ -8,13 +8,29 @@ from django.utils import timezone
 
 from .fields import CITextField
 
+ORG_TYPES = [
+    ("police", "Police"), ("unra", "UNRA"), ("mowt", "MoWT"),
+    ("kcca", "KCCA"), ("district", "District"), ("fleet", "Fleet"),
+    ("ngo", "NGO"), ("hospital", "Hospital"), ("other", "Other"),
+]
+CRASH_SEVERITIES = [("fatal", "Fatal"), ("serious", "Serious"), ("slight", "Slight"), ("damage", "Damage")]
+DATA_CLASSES = [("real", "Real"), ("simulated", "Simulated"), ("test", "Test")]
+CASUALTY_STATES = [
+    ("confirmed_none", "Confirmed none"), ("recorded", "Recorded"),
+    ("unknown", "Unknown"), ("not_assessed", "Not assessed"),
+]
+VERIFICATION_STATES = [
+    ("unverified", "Unverified"), ("under_review", "Under review"),
+    ("verified", "Verified"), ("rejected", "Rejected"), ("duplicate", "Duplicate"),
+]
+CASUALTY_SEVERITIES = [("killed", "Killed"), ("injured_serious", "Serious injury"), ("injured_slight", "Slight injury")]
+EVIDENCE_SCAN_STATES = [("pending", "Pending"), ("clean", "Clean"), ("quarantined", "Quarantined"), ("error", "Error")]
+IDEMPOTENCY_SCOPE_TYPES = [("user", "User"), ("anonymous", "Anonymous"), ("organisation", "Organisation")]
+IDEMPOTENCY_STATES = [("in_progress", "In progress"), ("completed", "Completed")]
+
 
 class Organisation(models.Model):
-    ORG_TYPES = [
-        ("police", "Police"), ("unra", "UNRA"), ("mowt", "MoWT"),
-        ("kcca", "KCCA"), ("district", "District"), ("fleet", "Fleet"),
-        ("ngo", "NGO"), ("hospital", "Hospital"), ("other", "Other"),
-    ]
+    ORG_TYPES = ORG_TYPES
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
     short_code = models.CharField(max_length=32, null=True, blank=True)
@@ -85,16 +101,10 @@ class UserRole(models.Model):
 
 
 class CrashReport(models.Model):
-    SEVERITIES = [("fatal", "Fatal"), ("serious", "Serious"), ("slight", "Slight"), ("damage", "Damage")]
-    DATA_CLASSES = [("real", "Real"), ("simulated", "Simulated"), ("test", "Test")]
-    CASUALTY_STATES = [
-        ("confirmed_none", "Confirmed none"), ("recorded", "Recorded"),
-        ("unknown", "Unknown"), ("not_assessed", "Not assessed"),
-    ]
-    VERIFICATION_STATES = [
-        ("unverified", "Unverified"), ("under_review", "Under review"),
-        ("verified", "Verified"), ("rejected", "Rejected"), ("duplicate", "Duplicate"),
-    ]
+    SEVERITIES = CRASH_SEVERITIES
+    DATA_CLASSES = DATA_CLASSES
+    CASUALTY_STATES = CASUALTY_STATES
+    VERIFICATION_STATES = VERIFICATION_STATES
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     external_ref = models.CharField(max_length=64, null=True, blank=True)
     occurred_at = models.DateTimeField()
@@ -122,7 +132,7 @@ class CrashReport(models.Model):
     class Meta:
         db_table = "crash_reports"
         constraints = [
-            models.CheckConstraint(condition=Q(severity__in=[x[0] for x in SEVERITIES]), name="ck_crash_severity"),
+            models.CheckConstraint(condition=Q(severity__in=[x[0] for x in CRASH_SEVERITIES]), name="ck_crash_severity"),
             models.CheckConstraint(condition=Q(data_class__in=[x[0] for x in DATA_CLASSES]), name="ck_crash_data_class"),
             models.CheckConstraint(condition=Q(casualty_assessment_status__in=[x[0] for x in CASUALTY_STATES]), name="ck_crash_casualty_state"),
             models.CheckConstraint(condition=Q(verification_status__in=[x[0] for x in VERIFICATION_STATES]), name="ck_crash_verification_state"),
@@ -224,7 +234,7 @@ class CrashParty(models.Model):
 
 
 class CrashCasualty(models.Model):
-    SEVERITIES = [("killed", "Killed"), ("injured_serious", "Serious injury"), ("injured_slight", "Slight injury")]
+    SEVERITIES = CASUALTY_SEVERITIES
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     crash_report = models.ForeignKey(CrashReport, on_delete=models.PROTECT, related_name="casualties")
     party = models.ForeignKey(CrashParty, null=True, blank=True, on_delete=models.PROTECT, related_name="casualties")
@@ -241,7 +251,7 @@ class CrashCasualty(models.Model):
 
 
 class Evidence(models.Model):
-    SCAN_STATES = [("pending", "Pending"), ("clean", "Clean"), ("quarantined", "Quarantined"), ("error", "Error")]
+    SCAN_STATES = EVIDENCE_SCAN_STATES
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     crash_report = models.ForeignKey(CrashReport, on_delete=models.PROTECT, related_name="evidence")
     file_key = models.CharField(max_length=512)
@@ -312,8 +322,8 @@ class AuditOutbox(models.Model):
 
 
 class IdempotencyKey(models.Model):
-    SCOPE_TYPES = [("user", "User"), ("anonymous", "Anonymous"), ("organisation", "Organisation")]
-    STATES = [("in_progress", "In progress"), ("completed", "Completed")]
+    SCOPE_TYPES = IDEMPOTENCY_SCOPE_TYPES
+    STATES = IDEMPOTENCY_STATES
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     key = models.CharField(max_length=255)
     scope_type = models.CharField(max_length=32, choices=SCOPE_TYPES)
@@ -333,7 +343,7 @@ class IdempotencyKey(models.Model):
         db_table = "idempotency_keys"
         constraints = [
             models.UniqueConstraint(fields=["scope_type", "scope_id", "endpoint", "key"], name="uq_idempotency_scope_endpoint_key"),
-            models.CheckConstraint(condition=Q(scope_type__in=[x[0] for x in SCOPE_TYPES]), name="ck_idempotency_scope_type"),
-            models.CheckConstraint(condition=Q(state__in=[x[0] for x in STATES]), name="ck_idempotency_state"),
+            models.CheckConstraint(condition=Q(scope_type__in=[x[0] for x in IDEMPOTENCY_SCOPE_TYPES]), name="ck_idempotency_scope_type"),
+            models.CheckConstraint(condition=Q(state__in=[x[0] for x in IDEMPOTENCY_STATES]), name="ck_idempotency_state"),
             models.CheckConstraint(condition=Q(request_hash__regex=r"^[0-9a-f]{64}$"), name="ck_idempotency_hash_format"),
         ]
