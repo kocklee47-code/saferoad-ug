@@ -15,6 +15,7 @@ Out of initial scope: camera AI, driver monitoring, fines/payments, mandatory na
 - [Project status](docs/PROJECT_STATUS.md)
 - [D1 Revision 13 complete database baseline](docs/specifications/D1_REVISION_13_BASELINE.md)
 - [D1 Revision 14 approved correction addendum](docs/specifications/D1_REVISION_14_CORRECTION_ADDENDUM.md)
+- [D2–D10 specification register](docs/specifications/README.md)
 - [Architecture baseline](docs/ARCHITECTURE_BASELINE.md)
 - [Security and data integrity](docs/SECURITY_AND_DATA_INTEGRITY.md)
 - [Implementation gates](docs/IMPLEMENTATION_GATES.md)
