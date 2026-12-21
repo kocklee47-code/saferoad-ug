@@ -1,57 +1,65 @@
 # SafeRoad UG — Phase 1 Architecture Baseline
 
-**Status:** Approved planning baseline; implementation remains incremental and subject to D1 traceability  
-**Applies to:** Module 1 — Road Intelligence
+**Status:** Provisional architecture; partial backend implementation is CI-verified. This is not a production authorisation.
 
 ## Technology baseline
 
-| Layer | Selected baseline | Notes |
+| Layer | Technology | Current state |
 |---|---|---|
-| Runtime | Python 3.13 | Supported by selected Django release. |
-| API/backend | Django 5.2 LTS + Django REST Framework 3.18.3 | Django pinned to 5.2.20; security support currently scheduled through April 2028. |
-| Geospatial backend | GeoDjango | Spatial types and queries remain server-side. |
-| Database | PostgreSQL 16 + PostGIS 3.4 | Existing target baseline; image and extension compatibility must be tested in CI. |
-| PostgreSQL driver | Psycopg 3.3.10 | Binary extra used for reproducible installation. |
-| Web client | React + TypeScript | Browser-first responsive PWA; not implemented yet. |
-| Map rendering | MapLibre | Client map rendering; authoritative calculations remain server-side. |
-| Offline operation | PWA with local queue | Conflict, retry, token and idempotency behaviour must follow D1. |
-| Background processing | Celery + Redis | Add after asynchronous workloads and delivery semantics are specified. |
-| File/evidence storage | S3-compatible object storage | No real evidence until privacy, retention and access controls are qualified. |
-| Development | Docker Compose + GitHub Actions | Compose is for a supported workstation; Actions provides ephemeral CI, not persistent interactive development. |
-
-Version selection is based on current upstream support information: Django lists 5.2.20 as the 5.2 LTS patch and April 2028 as its extended-support end; Django REST Framework lists compatibility with Django 5.2; Psycopg 3.3.10 is the current 3.3 release. Recheck and update security patches before each release.
+| API/backend | Django 5.2 + Django REST Framework | Service foundation, authentication and read-only APIs implemented |
+| Geospatial backend | GeoDjango | Configured |
+| Database | PostgreSQL 16 + PostGIS 3.4 | Migrations and RLS CI-tested |
+| Web client | React + TypeScript | Not implemented |
+| Map rendering | MapLibre | Not implemented |
+| Offline operation | Progressive Web App with local queue | Not implemented |
+| Background processing | Celery + Redis | Redis cache configured; Celery workflows not implemented |
+| File/evidence storage | S3-compatible object storage | Not configured |
+| Development | Docker Compose and Codespaces devcontainer | Configuration committed; Codespace not yet launched |
 
 ## Logical components
 
-1. Identity and organisation access — users, organisations, active memberships, role assignments and session lifecycle.
-2. Incident intake — authenticated and anonymous report submission, validation, idempotency and provenance.
-3. Verification workflow — independent review, decisions, reasons and immutable decision history.
-4. Geospatial intelligence — validated coordinates, spatial queries, risk areas and black-spot computations.
-5. Analytics and exports — policy-controlled queries, verified-only official views and export audit records.
-6. Import pipeline — staged upload, validation report, explicit commit, rollback and provenance.
-7. Audit subsystem — transactional outbox, canonical event encoding, tamper-evident chaining and independent retention.
-8. Offline synchronisation — client queue, retry handling, server idempotency and conflict resolution.
+1. **Identity and organisation access** — users, organisations, active memberships, role assignments, capability bundles and session lifecycle.
+2. **Incident intake** — authenticated and anonymous report submission, validation, idempotency and provenance.
+3. **Verification workflow** — independent review, decisions, reasons and immutable decision history.
+4. **Geospatial intelligence** — validated coordinates, spatial queries, risk areas and black-spot computations.
+5. **Analytics and exports** — policy-controlled queries, verified-only official views and export audit records.
+6. **Import pipeline** — staged upload, validation report, explicit commit, rollback and provenance.
+7. **Audit subsystem** — transactional outbox, canonical event encoding, tamper-evident chaining and independent retention.
+8. **Offline synchronisation** — client queue, retry handling, server idempotency and conflict resolution.
+
+## Authentication and database context
+
+The application validates the server-side Django session before establishing transaction-local PostgreSQL actor context. The middleware switches to the restricted application role, establishes a short-lived trusted actor context and fails closed if the session is invalid. Login is CSRF-protected and rate-limited through Redis. The current report API is read-only.
 
 ## Data-classification boundary
 
-The server assigns and enforces data_class values real, simulated and test. Clients cannot set or change this field. Official analytics require real classification and approved verified state. Simulated and test data remain labelled and excluded from official outputs.
+The server must assign `real`, `simulated` or `test` classification. The browser must never be trusted to assert that a record is real. Official analytics must require both real classification and an approved verified state. Simulated and test data must remain visibly labelled and excluded from official outputs.
 
 ## Organisation isolation
 
-All organisation-owned resources are scoped through active user-role/membership records. Unassigned and anonymous reports are not exposed to arbitrary organisations. Database RLS, application permissions and executable cross-organisation tests are complementary controls.
+All organisation-owned resources must be scoped through active user-role records and explicit capabilities. Unassigned and anonymous reports must not be exposed to arbitrary organisations. Database-level RLS, application-level permission checks and executable cross-organisation tests are complementary controls.
 
 ## Geospatial provenance
 
-Preserve original submitted locations and later corrections; record source, accuracy, capture method, timestamp and review provenance; never silently overwrite originals. Black-spot calculations must be reproducible from immutable/versioned input snapshots and a versioned algorithm. Geography is not an authorisation mechanism.
+- Preserve the original submitted location and subsequent corrected or reviewed versions.
+- Record source, accuracy, capture method, timestamp and review provenance where available and approved.
+- Do not silently overwrite original coordinates.
+- Black-spot calculations must be reproducible from immutable/versioned input snapshots and a versioned algorithm.
+- Do not use geography as a substitute for organisation membership or authorisation.
 
-## Audit design
+## Audit design direction
 
-Business changes and outbox events commit atomically. Events have stable identifiers, stream ordering, the R14-01 canonical framing and explicit protocol versioning. Consumers are idempotent and tolerate at-least-once delivery. The independent audit store has separate administrative credentials and retention controls. Audit/outbox correspondence is deferred and bidirectional.
+- Business changes and outbox events must commit atomically.
+- Events need stable identifiers and stream sequence.
+- Specify canonical bytes exactly, including encoding, field order, null representation, number representation, timestamps and hash algorithm.
+- Consumers must be idempotent.
+- The independent audit store must have separate administrative credentials.
+- The production write path and independent audit store are outstanding.
 
 ## Deployment direction
 
-Start with a single-region, small-footprint deployment after implementation gates pass. Do not introduce Kubernetes or multi-region complexity without evidence. Production requires TLS, managed secrets, restricted DB roles, backups and tested restores, monitoring, alerting, incident response and independently reviewed access controls.
+Begin with a single-region, small-footprint deployment only after the implementation and legal gates pass. Do not introduce Kubernetes or multi-region complexity for the pilot without evidence that it is required. Production architecture must include TLS, secrets management, backup and restore, monitoring, alerting, incident response and tested access controls.
 
-## Decision status
+## Current decision status
 
-This is the selected engineering baseline. It does not itself establish that components are installed, configured, tested or deployed. Any conflict with D1 R13 + R14 must be resolved in the specification before implementation.
+The backend schema, RLS, session authentication and read-only APIs are implemented and CI-tested. The frontend/PWA, report-write workflows, verification, audit/outbox delivery, imports, analytics, exports, object storage, runtime/device qualification and production infrastructure remain outstanding.

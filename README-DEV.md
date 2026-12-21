@@ -6,37 +6,27 @@ The repository includes a Codespaces-ready development container, PostgreSQL 16/
 
 1. Open the repository on GitHub and select `work/foundation-and-readiness`.
 2. Select **Code → Codespaces → Create codespace on work/foundation-and-readiness**.
-3. Choose the smallest 2-core machine.
+3. Choose the smallest suitable machine.
 4. Check GitHub **Settings → Billing and licensing → Budgets and alerts** before creation. Keep paid overage disabled and monitor the included quota.
 5. Wait for the container to build. PostgreSQL/PostGIS and Redis start, migrations apply, and the Django API starts.
 6. Open forwarded port 8000. Check `/health/live/` and `/health/ready/`.
 
-GitHub's included personal Codespaces quota is limited and can change. Stop the Codespace when not working. Do not enable paid overage or select paid infrastructure.
+Stop the Codespace when not working. Do not enable paid overage or select paid infrastructure. Verify current included quota and billing controls before launch.
 
-## Local environment
+## Local environment and bootstrap
 
-Copy `.env.example` to `.env`. The example admin and runtime passwords are for local development only. If changing the runtime password, update the database-init script and environment together. Existing PostgreSQL volumes do not rerun init scripts. Never remove a volume containing data you need.
+The Codespaces API terminal already has the database network and environment. The following commands temporarily override the database identity for the one-off administrator provisioning process; they do not change the running Gunicorn process.
 
-Start with `docker compose up --build`. The API uses `saferoad_runtime`, a non-superuser member of `saferoad_app`. Migrations run separately as the local database administrator.
-
-## First organisation and user
-
-Use the local development administrator only for initial provisioning. From a terminal with Docker Compose access:
+Create an organisation:
 
 ```bash
-docker compose run --rm --entrypoint python \
-  -e DB_USER=saferoad \
-  -e DB_PASSWORD=local-admin-only-change-me \
-  api manage.py create_saferoad_org --name "Demo Organisation" --org-type other
+DB_USER=saferoad DB_PASSWORD=local-admin-only-change-me python manage.py create_saferoad_org --name "Demo Organisation" --org-type other
 ```
 
-Copy the printed organisation UUID, then create a user and a role assignment:
+Copy the printed organisation UUID, then create a synthetic user and an organisation-scoped role assignment:
 
 ```bash
-docker compose run --rm --entrypoint python \
-  -e DB_USER=saferoad \
-  -e DB_PASSWORD=local-admin-only-change-me \
-  api manage.py create_saferoad_user \
+DB_USER=saferoad DB_PASSWORD=local-admin-only-change-me python manage.py create_saferoad_user \
   --email reporter@example.invalid \
   --full-name "Demo Reporter" \
   --organisation-id YOUR_ORG_UUID \
@@ -46,7 +36,9 @@ docker compose run --rm --entrypoint python \
   --capability report.create
 ```
 
-The command prompts for a password without echoing it. Global role assignment requires the explicit `--global-role` flag. Example identities are synthetic; do not use them for real users.
+The command prompts for a password without echoing it. Passwords must meet the 12-character minimum and Django validators. Global role assignment requires the explicit `--global-role` flag. Example identities and credentials are synthetic; do not use them for real users.
+
+The example administrator password is development-only. Never reuse it outside a local development environment. Production provisioning must use separately managed administrator credentials and audited procedures.
 
 ## API endpoints
 
@@ -56,14 +48,14 @@ The command prompts for a password without echoing it. Global role assignment re
 - `POST /api/v1/auth/login/` — session login; send the returned token in `X-CSRFToken`.
 - `GET /api/v1/auth/me/` — current authenticated identity.
 - `POST /api/v1/auth/logout/` — revoke the current database actor context and end the session.
-- `GET /api/v1/reports/` — organisation-scoped, read-only report list.
-- `GET /api/v1/reports/{id}/` — organisation-scoped report detail.
+- `GET /api/v1/reports/` — organisation/capability-scoped, read-only report list.
+- `GET /api/v1/reports/{id}/` — organisation/capability-scoped report detail.
 
-Login is rate-limited using Redis. The application validates the server-side Django session before establishing transaction-local PostgreSQL actor context. RLS denies reads without valid actor context. Direct application-role DML is not granted.
+The API uses Django session authentication. Unauthenticated protected endpoints return HTTP 403 under DRF SessionAuthentication. Login is CSRF-protected and rate-limited through Redis. The application validates the server-side session before establishing transaction-local PostgreSQL actor context. Direct application-role domain DML is not granted.
 
 ## Tests
 
-CI runs the PostgreSQL/PostGIS test suite. In a local environment, run tests using the admin database identity because test setup creates synthetic fixtures:
+CI runs the full PostgreSQL/PostGIS/Redis test suite. It verifies migrations, the runtime database role, Django system checks, 38 automated tests and migration drift. In a local development environment, run tests using the admin database identity because test setup creates synthetic fixtures:
 
 ```bash
 DB_USER=saferoad DB_PASSWORD=local-admin-only-change-me python manage.py test --verbosity 2
@@ -71,4 +63,4 @@ DB_USER=saferoad DB_PASSWORD=local-admin-only-change-me python manage.py test --
 
 ## Security boundary
 
-This is a development build, not a production deployment. No real crash or personal data. Production requires externally managed secrets, TLS, a separately managed runtime role, tested backup/restore, monitoring, incident response, legal/data governance approval, independent security review and release qualification.
+This is a development build, not a production deployment. No real crash or personal data. Production requires externally managed secrets, TLS, secure Redis, a separately managed runtime role, tested backup/restore, monitoring, incident response, legal/data governance approval, independent security review and release qualification.

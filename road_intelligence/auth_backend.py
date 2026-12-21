@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import connection
 
@@ -46,12 +48,13 @@ class UserIdentityBackend:
 
     def get_user(self, user_id):
         try:
-            with connection.cursor() as cursor:
-                cursor.execute(
-                    "SELECT id, email, phone, password_hash, full_name, is_active "
-                    "FROM app_private.auth_lookup_user_by_id(%s)",
-                    [str(user_id)],
-                )
-                return _user_from_row(cursor.fetchone())
-        except (TypeError, ValueError):
+            normalized_id = uuid.UUID(str(user_id))
+        except (AttributeError, TypeError, ValueError):
             return None
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT id, email, phone, password_hash, full_name, is_active "
+                "FROM app_private.auth_lookup_user_by_id(%s)",
+                [str(normalized_id)],
+            )
+            return _user_from_row(cursor.fetchone())

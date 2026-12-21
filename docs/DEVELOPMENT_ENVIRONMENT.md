@@ -1,46 +1,52 @@
 # SafeRoad UG — Development Environment and Execution Strategy
 
-**Status:** Zero-budget environment plan configured; interactive workspace awaits owner launch.
+**Status:** Zero-budget development configuration committed; owner launch required. No paid resources authorised.
 
 ## Owner-reported constraints
 
 - Zero initial development budget.
-- Browser-first work from a Chromebook running an end-of-life ChromeOS release.
-- The device previously reported approximately 2.5 GB free storage.
-- Local Linux development installation failed because available storage was below the stated requirement.
-- A local PostgreSQL/PostGIS + Django + Redis/container stack is therefore not assumed feasible on the current device.
+- The previously reported Chromebook is end-of-life and has insufficient free storage for the local Linux/Docker development stack.
+- Local PostgreSQL/PostGIS + Django + Redis development is therefore not assumed to be feasible on that device.
 
-## Environment now configured
+These owner-reported environment facts must be rechecked if the device or environment changes. Do not infer that a Linux container is functional merely because a Linux storage entry exists.
 
-- GitHub Actions workflow: ephemeral PostgreSQL/PostGIS CI runner for automated checks.
-- Dockerfile and Compose stack: reproducible Django/GeoDjango + PostGIS development services.
-- Dev Container: repository configuration for a browser-based GitHub Codespaces workspace.
-- The Codespaces environment is configured in source but has not yet been launched or runtime-verified.
+## Prepared remote environment
 
-## Zero-budget Codespaces constraints
+The repository now includes:
+- a GitHub Codespaces devcontainer configuration;
+- Docker Compose services for PostgreSQL 16/PostGIS 3.4, Redis, a one-shot migration service and the restricted Django API runtime;
+- a non-superuser runtime login role separate from the migration administrator;
+- CI that creates and verifies the runtime role and runs 38 backend tests.
 
-GitHub documents a personal-account allowance of 120 Codespaces core-hours and 15 GB-month storage per month. A 2-core machine consumes two core-hours per active hour, so the included compute allowance is equivalent to 60 active hours on that machine. Quota availability is account-specific and must be checked before launch. Usage beyond the allowance can be billed if paid usage is enabled; without a valid payment method, usage is blocked when the quota is exhausted.
+The configuration is committed; a Codespace has not been created or runtime-tested by the owner. Launching it requires an owner action in GitHub UI.
 
-Before creating a Codespace, ensure paid spending is disabled or capped at zero. Do not add a payment method or enable paid overage for this project. Stop the Codespace when not actively working.
+## Codespaces cost controls
 
-## Owner launch steps
+- Check the current included quota and billing controls before creating a Codespace.
+- Use the smallest suitable machine.
+- Keep paid overage disabled.
+- Stop the Codespace when not in use.
+- Do not use a paid database, hosting plan or storage service without separate explicit authorisation.
 
-1. Open the SafeRoad UG repository on GitHub.
-2. Select branch work/foundation-and-readiness.
-3. Select Code → Codespaces → Create codespace on work/foundation-and-readiness.
-4. Select the smallest 2-core machine.
-5. Allow the dev container to build and start the Compose services.
-6. Run python manage.py test in the integrated terminal.
+Included quotas and product limits can change; verify the current GitHub account settings before launch.
 
-## Work suitable for the Chromebook
+## Work suitable for the existing Chromebook
 
-- Browser-based GitHub review and Codespaces use;
-- specification and governance documentation;
+- GitHub repository review and browser-based editing;
+- requirements, architecture and governance documentation;
 - lightweight source review;
-- synthetic-data and UI review.
+- CI inspection and pull-request tracking.
 
-Do not use the end-of-life Chromebook as a production host or store real crash/personal data on it.
+Do not host a production API/database or store real crash reports, personal data or evidence on the end-of-life Chromebook.
+
+## Local Compose
+
+A local Docker-capable supported workstation can run the included Compose stack. The API uses `saferoad_runtime`, a non-superuser member of `saferoad_app`. Migrations run separately as the local database administrator. The example credentials are development-only and must never be reused in production.
+
+## Reproducibility requirements
+
+Pin supported dependency versions, document setup commands, provide environment-variable examples without secrets, and make the test suite runnable from a clean checkout. Record OS, runtime, database and extension versions for every test run.
 
 ## Current disposition
 
-The repository is configured for a cloud development environment, and CI can provide ephemeral automated test runners. The persistent interactive Codespace itself requires the owner to launch it through GitHub's UI; the connected GitHub repository integration cannot create or operate that Codespace. No paid service or hardware is authorised.
+Repository edits and GitHub Actions CI are available. The Codespaces environment is prepared but awaits owner launch. Production deployment remains blocked by incomplete application features, legal/data-governance gates, operational qualification and lack of authorised production infrastructure.
