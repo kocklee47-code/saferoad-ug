@@ -7,31 +7,32 @@
 
 ## Purpose
 
-SafeRoad UG is a privately operated road-safety intelligence platform concept for Uganda. It is intended to support structured crash reporting, data verification, road-risk analysis and evidence-based decision-making. It is not government-approved, government-operated, partnered with an institution, or authorised for official data collection.
+SafeRoad UG is a privately operated road-safety intelligence platform concept for Uganda. It is not government-approved, government-operated, partnered with an institution, or authorised for official data collection.
 
 ## Verified repository state
 
 - Work is isolated on work/foundation-and-readiness; main remains unchanged.
 - Complete D1 Revision 13 baseline, D1 Revision 14 correction addendum and D2–D10 implementation consolidations are committed.
-- Django/GeoDjango service foundation and initial Road Intelligence domain model classes are committed.
-- R14-01 audit-hash utility and reference-vector tests are committed.
+- Django/GeoDjango service foundation, initial domain model definitions and initial database migration are committed.
+- R14-01 audit-hash encoder and vehicle-registration HMAC reference utility are implemented with tests.
 - Docker Compose, Codespaces devcontainer, Dependabot and GitHub Actions PostgreSQL/PostGIS CI are configured.
-- CI run 50922732098 passed 7 tests (health probes and R14 audit-hash tests) and Django checks/migration-state check on commit f8b84faa0f4bd3339405d44723c15b6be0118a06.
-- A newer CI run for domain-model migration generation is queued; no result is claimed for those models yet.
+- CI run 50924105482 passed 18 tests, applied the committed initial migration, ran Django checks and reported no model changes.
+- A newer CI run for additional import, session, black-spot and data-subject/export models is pending.
 
 ## Delivery status
 
 | Area | Status | Meaning |
 |---|---|---|
-| D1–D10 specification set | Owner-approved scope and implementation consolidations committed | D2–D10 are implementation consolidations, not claimed as verbatim recovery of earlier chat drafts. Legal/domain decisions remain open. |
+| D1–D10 specifications | Owner-approved scope and implementation consolidations committed | D2–D10 are implementation consolidations, not verbatim recovery of every earlier chat draft. Legal/domain decisions remain open. |
 | Synthetic demonstrator | v1.2.1 previously verified, 603/603 checks | Browser-side demo only; not production software. |
-| Backend service | Implemented in source | Django/GeoDjango settings, health/readiness endpoints and container setup. |
-| Core domain models | Implemented in source; migration candidate pending | Organisations, user identities, roles/grants, crash reports, location originals/corrections, report versions, verification events, parties/casualties, evidence, audit log/outbox and idempotency model definitions. |
-| Audit hash | CI-tested | R14-01 encoder passed its test vector and null/empty distinction in the successful 7-test CI run. |
-| Database security | Not implemented | RLS policies, controlled SECURITY DEFINER procedures, immutable-table triggers, idempotency fencing and audit/outbox commit constraints remain. |
-| CI | Initial run passed; domain-model run pending | Evidence applies only to the exact commit tested. |
+| Backend service | Implemented in source | Django/GeoDjango settings, health probes and container setup. |
+| Initial domain schema | CI-tested | Organisations, users, roles/grants, reports, locations, versions, verification, parties/casualties, evidence, audit/outbox and idempotency. |
+| Database migration | CI-tested | Initial migration applied successfully on PostgreSQL/PostGIS. |
+| Audit integrity | CI-tested | R14 canonical SHA-256 vector, NULL-vs-empty framing and vehicle-reference HMAC tests passed. |
+| Additional domain models | Implemented in source; CI pending | Import batches, session/JTI, audit allocator, black-spot runs/inputs, data-subject requests and sensitive exports. |
+| RLS and controlled procedures | Not implemented | Tenant policies, helper functions, immutable triggers, idempotency fencing and deferred audit/outbox equality remain. |
 | Interactive development environment | Configured; owner launch required | Codespaces devcontainer committed; actual Codespace not yet created or runtime-tested. |
-| Production deployment | Not ready | No complete application, RLS qualification, operational infrastructure or pilot authorisation. |
+| Production deployment | Not ready | No complete domain API, RLS qualification, operational infrastructure or pilot authorisation. |
 
 ## Phase 1 scope
 
@@ -52,8 +53,8 @@ Excluded from initial scope: camera AI, driver monitoring, fines/payments, manda
 
 ## Current blockers
 
-- Core models still need a committed initial migration and PostgreSQL integration verification.
-- RLS, identity/session trust, controlled write procedures, report workflows and audit persistence remain to be implemented.
+- Additional model migration and tests are pending CI.
+- RLS, identity/session trust procedures, controlled writes, report APIs and audit persistence remain to be implemented.
 - Codespaces configuration is committed but the owner must launch the Codespace from GitHub UI.
 - Legal basis, controller/processor allocation, retention, institutional agreements and independent oversight remain unresolved.
 - No real crash or personal data may be used before legal, security and governance controls are implemented and separately qualified.
