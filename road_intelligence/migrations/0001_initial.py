@@ -12,25 +12,7 @@ class Migration(migrations.Migration):
 
     initial = True
 
-    dependencies = [
-        migrations.RunSQL(
-            sql="""
-                ALTER TABLE crash_casualties
-                ADD CONSTRAINT fk_casualty_report_party
-                FOREIGN KEY (crash_report_id, party_id)
-                REFERENCES crash_parties (crash_report_id, id);
-
-                ALTER TABLE verification_events
-                ADD CONSTRAINT fk_verification_report_version
-                FOREIGN KEY (crash_report_id, report_version)
-                REFERENCES crash_report_versions (crash_report_id, version);
-            """,
-            reverse_sql="""
-                ALTER TABLE verification_events DROP CONSTRAINT IF EXISTS fk_verification_report_version;
-                ALTER TABLE crash_casualties DROP CONSTRAINT IF EXISTS fk_casualty_report_party;
-            """,
-        ),
-    ]
+    dependencies = []
 
     operations = [
         migrations.RunSQL(
@@ -437,5 +419,22 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name='verificationevent',
             constraint=models.CheckConstraint(condition=models.Q(('from_status__isnull', True), ('from_status__in', ['unverified', 'under_review', 'verified', 'rejected', 'duplicate']), _connector='OR'), name='ck_verification_from_status'),
+        ),
+        migrations.RunSQL(
+            sql="""
+                ALTER TABLE crash_casualties
+                ADD CONSTRAINT fk_casualty_report_party
+                FOREIGN KEY (crash_report_id, party_id)
+                REFERENCES crash_parties (crash_report_id, id);
+
+                ALTER TABLE verification_events
+                ADD CONSTRAINT fk_verification_report_version
+                FOREIGN KEY (crash_report_id, report_version)
+                REFERENCES crash_report_versions (crash_report_id, version);
+            """,
+            reverse_sql="""
+                ALTER TABLE verification_events DROP CONSTRAINT IF EXISTS fk_verification_report_version;
+                ALTER TABLE crash_casualties DROP CONSTRAINT IF EXISTS fk_casualty_report_party;
+            """,
         ),
     ]
