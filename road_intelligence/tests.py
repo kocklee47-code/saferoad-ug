@@ -37,3 +37,35 @@ class CoreDomainModelTests(TestCase):
         self.assertEqual(report.casualty_assessment_status, "not_assessed")
         self.assertEqual(report.verification_status, "unverified")
         self.assertEqual(report.version, 1)
+
+    def test_casualty_cannot_reference_party_from_another_report(self):
+        from .models import CrashParty, CrashCasualty
+        report_a = CrashReport.objects.create(
+            occurred_at=timezone.now(), severity="serious", data_class="test", source_channel="test"
+        )
+        report_b = CrashReport.objects.create(
+            occurred_at=timezone.now(), severity="serious", data_class="test", source_channel="test"
+        )
+        party_b = CrashParty.objects.create(
+            crash_report=report_b, party_sequence=1, party_type="vehicle"
+        )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            CrashCasualty.objects.create(
+                crash_report=report_a, party=party_b, severity="injured_slight"
+            )
+
+    def test_verification_event_version_must_belong_to_same_report(self):
+        from .models import CrashReportVersion, VerificationEvent
+        report_a = CrashReport.objects.create(
+            occurred_at=timezone.now(), severity="serious", data_class="test", source_channel="test"
+        )
+        report_b = CrashReport.objects.create(
+            occurred_at=timezone.now(), severity="serious", data_class="test", source_channel="test"
+        )
+        CrashReportVersion.objects.create(
+            crash_report=report_b, version=1, recorded_at=timezone.now(), snapshot={"synthetic": True}
+        )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            VerificationEvent.objects.create(
+                crash_report=report_a, report_version=1, to_status="under_review", actor=self.user
+            )
