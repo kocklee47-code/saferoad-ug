@@ -43,6 +43,8 @@ def _uuid_bytes(value: uuid.UUID | str | None) -> bytes | None:
 def _utc_millis(value: datetime) -> bytes:
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError("created_at must be timezone-aware")
+    if value.microsecond % 1000:
+        raise ValueError("created_at must be stored at millisecond precision")
     utc_value = value.astimezone(timezone.utc)
     return utc_value.isoformat(timespec="milliseconds").replace("+00:00", "Z").encode("utf-8")
 
@@ -61,6 +63,14 @@ def build_audit_preimage(
     changes: Any = SQL_NULL,
     created_at: datetime,
 ) -> bytes:
+    if event_id is None:
+        raise ValueError("event_id is required")
+    if not isinstance(stream_id, str) or not stream_id:
+        raise ValueError("stream_id must be a non-empty string")
+    if not isinstance(action, str) or not action:
+        raise ValueError("action must be a non-empty string")
+    if created_at is None:
+        raise ValueError("created_at is required")
     if isinstance(sequence_number, bool) or not isinstance(sequence_number, int):
         raise TypeError("sequence_number must be an integer")
     if not 1 <= sequence_number <= 0xFFFFFFFFFFFFFFFF:
