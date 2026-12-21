@@ -13,11 +13,10 @@ SafeRoad UG is a privately operated road-safety intelligence platform concept fo
 
 - Work is isolated on work/foundation-and-readiness; main remains unchanged.
 - Complete D1 Revision 13 baseline, D1 Revision 14 correction addendum and D2–D10 implementation consolidations are committed.
-- Django/GeoDjango service foundation, initial domain model definitions and initial database migration are committed.
+- Django/GeoDjango service foundation, core domain models and migrations 0001 and 0002 are committed.
 - R14-01 audit-hash encoder and vehicle-registration HMAC reference utility are implemented with tests.
 - Docker Compose, Codespaces devcontainer, Dependabot and GitHub Actions PostgreSQL/PostGIS CI are configured.
-- CI run 50924105482 passed 18 tests, applied the committed initial migration, ran Django checks and reported no model changes.
-- A newer CI run for additional import, session, black-spot and data-subject/export models is pending.
+- CI run 50924747636 passed 21 tests, applied both migrations, ran Django system checks and confirmed no model/migration drift.
 
 ## Delivery status
 
@@ -26,10 +25,10 @@ SafeRoad UG is a privately operated road-safety intelligence platform concept fo
 | D1–D10 specifications | Owner-approved scope and implementation consolidations committed | D2–D10 are implementation consolidations, not verbatim recovery of every earlier chat draft. Legal/domain decisions remain open. |
 | Synthetic demonstrator | v1.2.1 previously verified, 603/603 checks | Browser-side demo only; not production software. |
 | Backend service | Implemented in source | Django/GeoDjango settings, health probes and container setup. |
-| Initial domain schema | CI-tested | Organisations, users, roles/grants, reports, locations, versions, verification, parties/casualties, evidence, audit/outbox and idempotency. |
-| Database migration | CI-tested | Initial migration applied successfully on PostgreSQL/PostGIS. |
+| Initial domain schema | CI-tested | Organisations, users, roles/grants, reports, locations, versions, verification, parties/casualties, evidence, audit/outbox, idempotency, imports, session/JTI, black-spot runs, data-subject requests and sensitive exports. |
+| Database migrations | CI-tested | Migrations 0001 and 0002 applied successfully on PostgreSQL/PostGIS. Composite report/version integrity constraints pass. |
 | Audit integrity | CI-tested | R14 canonical SHA-256 vector, NULL-vs-empty framing and vehicle-reference HMAC tests passed. |
-| Additional domain models | Implemented in source; CI pending | Import batches, session/JTI, audit allocator, black-spot runs/inputs, data-subject requests and sensitive exports. |
+| Automated checks | <badge color="success">21 tests passed</badge> | GitHub Actions run 50924747636; Django checks and migration-state checks also passed. |
 | RLS and controlled procedures | Not implemented | Tenant policies, helper functions, immutable triggers, idempotency fencing and deferred audit/outbox equality remain. |
 | Interactive development environment | Configured; owner launch required | Codespaces devcontainer committed; actual Codespace not yet created or runtime-tested. |
 | Production deployment | Not ready | No complete domain API, RLS qualification, operational infrastructure or pilot authorisation. |
@@ -53,7 +52,6 @@ Excluded from initial scope: camera AI, driver monitoring, fines/payments, manda
 
 ## Current blockers
 
-- Additional model migration and tests are pending CI.
 - RLS, identity/session trust procedures, controlled writes, report APIs and audit persistence remain to be implemented.
 - Codespaces configuration is committed but the owner must launch the Codespace from GitHub UI.
 - Legal basis, controller/processor allocation, retention, institutional agreements and independent oversight remain unresolved.
