@@ -14,7 +14,7 @@ class RLSIsolationTests(TestCase):
         self.org_b = Organisation.objects.create(name="Synthetic Org B", org_type="other")
         self.user_a = UserIdentity.objects.create(email="actor-a@example.invalid", full_name="Actor A")
         self.user_b = UserIdentity.objects.create(email="actor-b@example.invalid", full_name="Actor B")
-        self.role = Role.objects.create(code="reporter", name="Reporter")
+        self.role = Role.objects.create(code="reporter", name="Reporter", capabilities=["report.read"])
         UserRole.objects.create(user=self.user_a, role=self.role, organisation=self.org_a)
         UserRole.objects.create(user=self.user_b, role=self.role, organisation=self.org_b)
         self.report_a = CrashReport.objects.create(

@@ -310,7 +310,10 @@ CREATE POLICY organisations_app_select ON public.organisations
 CREATE POLICY crash_reports_app_select ON public.crash_reports
     FOR SELECT TO saferoad_app
     USING (
-        organisation_id = ANY(app_private.current_actor_org_ids())
+        (
+            organisation_id = ANY(app_private.current_actor_org_ids())
+            AND app_private.actor_has_org_capability(organisation_id, 'report.read')
+        )
         OR (organisation_id IS NULL AND app_private.actor_has_global_capability('report.read_unassigned'))
         OR app_private.actor_has_global_capability('report.read')
     );
@@ -335,15 +338,33 @@ CREATE POLICY crash_casualties_app_select ON public.crash_casualties
     USING (EXISTS (SELECT 1 FROM public.crash_reports cr WHERE cr.id = crash_report_id));
 CREATE POLICY evidence_app_select ON public.evidence
     FOR SELECT TO saferoad_app
-    USING (EXISTS (SELECT 1 FROM public.crash_reports cr WHERE cr.id = crash_report_id));
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.crash_reports cr
+            WHERE cr.id = evidence.crash_report_id
+              AND (
+                  app_private.actor_has_global_capability('evidence.read')
+                  OR (
+                      cr.organisation_id = ANY(app_private.current_actor_org_ids())
+                      AND app_private.actor_has_org_capability(cr.organisation_id, 'evidence.read')
+                  )
+              )
+        )
+    );
 
 CREATE POLICY import_batches_app_select ON public.import_batches
     FOR SELECT TO saferoad_app
-    USING (organisation_id = ANY(app_private.current_actor_org_ids()));
+    USING (
+        organisation_id = ANY(app_private.current_actor_org_ids())
+        AND app_private.actor_has_org_capability(organisation_id, 'import.validate')
+    );
 
 CREATE POLICY black_spot_run_organisations_app_select ON public.black_spot_run_organisations
     FOR SELECT TO saferoad_app
-    USING (organisation_id = ANY(app_private.current_actor_org_ids()));
+    USING (
+        organisation_id = ANY(app_private.current_actor_org_ids())
+        AND app_private.actor_has_org_capability(organisation_id, 'blackspot.read_metadata')
+    );
 CREATE POLICY black_spot_runs_app_select ON public.black_spot_runs
     FOR SELECT TO saferoad_app
     USING (
@@ -351,6 +372,7 @@ CREATE POLICY black_spot_runs_app_select ON public.black_spot_runs
             SELECT 1 FROM public.black_spot_run_organisations AS bo
             WHERE bo.run_id = black_spot_runs.id
               AND bo.organisation_id = ANY(app_private.current_actor_org_ids())
+              AND app_private.actor_has_org_capability(bo.organisation_id, 'blackspot.read_inputs')
         )
     );
 CREATE POLICY black_spot_run_inputs_app_select ON public.black_spot_run_inputs
@@ -361,6 +383,7 @@ CREATE POLICY black_spot_run_inputs_app_select ON public.black_spot_run_inputs
             SELECT 1 FROM public.black_spot_run_organisations AS bo
             WHERE bo.run_id = black_spot_run_inputs.run_id
               AND bo.organisation_id = ANY(app_private.current_actor_org_ids())
+              AND app_private.actor_has_org_capability(bo.organisation_id, 'blackspot.read_inputs')
         )
     );
 

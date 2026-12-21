@@ -4,16 +4,46 @@ services:
     environment:
       POSTGRES_DB: saferoad
       POSTGRES_USER: saferoad
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-only-change-me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-admin-only-change-me}
+      SAFEROAD_RUNTIME_PASSWORD: ${DB_PASSWORD:-local-only-change-me}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - saferoad_pgdata:/var/lib/postgresql/data
+      - ./db/init/01_roles.sh:/docker-entrypoint-initdb.d/01_roles.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U saferoad -d saferoad"]
       interval: 5s
       timeout: 5s
       retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - saferoad_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    environment:
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: local-development-only
+      DB_NAME: saferoad
+      DB_USER: saferoad
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-local-admin-only-change-me}
+      DB_HOST: db
+      DB_PORT: "5432"
+      REDIS_URL: redis://redis:6379/1
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    restart: "no"
 
   api:
     build: .
@@ -22,16 +52,20 @@ services:
       DJANGO_SECRET_KEY: local-development-only
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
       DB_NAME: saferoad
-      DB_USER: saferoad
+      DB_USER: saferoad_runtime
       DB_PASSWORD: ${DB_PASSWORD:-local-only-change-me}
       DB_HOST: db
       DB_PORT: "5432"
+      REDIS_URL: redis://redis:6379/1
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
-      db:
+      migrate:
+        condition: service_completed_successfully
+      redis:
         condition: service_healthy
-    command: ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"]
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2"]
 
 volumes:
   saferoad_pgdata:
+  saferoad_redisdata:

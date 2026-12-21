@@ -2,27 +2,17 @@
   "name": "SafeRoad UG — Django 5.2 + PostGIS",
   "dockerComposeFile": "../compose.yaml",
   "service": "api",
+  "runServices": ["db", "redis", "migrate", "api"],
   "workspaceFolder": "/workspaces/saferoad-ug",
   "shutdownAction": "stopCompose",
   "remoteUser": "appuser",
   "forwardPorts": [8000, 5432],
   "portsAttributes": {
-    "8000": {
-      "label": "SafeRoad API",
-      "onAutoForward": "notify"
-    },
-    "5432": {
-      "label": "PostgreSQL / PostGIS",
-      "onAutoForward": "silent"
-    }
+    "8000": {"label": "SafeRoad API", "onAutoForward": "notify"},
+    "5432": {"label": "PostgreSQL / PostGIS", "onAutoForward": "silent"}
   },
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "ms-python.python",
-        "ms-python.vscode-pylance"
-      ]
-    }
+    "vscode": {"extensions": ["ms-python.python", "ms-python.vscode-pylance"]}
   },
   "postCreateCommand": "python manage.py check"
 }

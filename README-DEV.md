@@ -1,26 +1,74 @@
 # Backend development
 
-The repository includes a Codespaces-ready development container and a PostgreSQL/PostGIS service.
+The repository includes a Codespaces-ready development container, PostgreSQL 16/PostGIS 3.4 and Redis. The API container uses a restricted runtime role; a separate one-shot migration service uses the local development database administrator.
 
 ## Start a zero-budget cloud development environment
 
-1. Open the repository on GitHub.
-2. Select the work/foundation-and-readiness branch.
-3. Select Code → Codespaces → Create codespace on work/foundation-and-readiness.
-4. Choose the smallest 2-core machine.
-5. Before creating it, check GitHub Settings → Billing and licensing → Budgets and alerts. Keep paid Codespaces spending disabled or capped at zero. The included personal-account quota is limited; do not enable paid overage.
-6. When the browser IDE opens, wait for the container to finish building. The Compose stack starts PostgreSQL/PostGIS and the Django API.
-7. Open a terminal and run: python manage.py test.
-8. Open the forwarded port for the API and visit /health/live/ and /health/ready/.
+1. Open the repository on GitHub and select `work/foundation-and-readiness`.
+2. Select **Code → Codespaces → Create codespace on work/foundation-and-readiness**.
+3. Choose the smallest 2-core machine.
+4. Check GitHub **Settings → Billing and licensing → Budgets and alerts** before creation. Keep paid overage disabled and monitor the included quota.
+5. Wait for the container to build. PostgreSQL/PostGIS and Redis start, migrations apply, and the Django API starts.
+6. Open forwarded port 8000. Check `/health/live/` and `/health/ready/`.
 
-GitHub documents a monthly free personal-account quota of 120 Codespaces core-hours and 15 GB-month storage. On a 2-core machine, 120 core-hours equates to 60 hours of active runtime. Usage beyond the included quota can be billed if payment and spending are enabled; without a valid payment method, usage is blocked when the quota is exhausted. Monitor usage and stop the Codespace when not working.
+GitHub's included personal Codespaces quota is limited and can change. Stop the Codespace when not working. Do not enable paid overage or select paid infrastructure.
 
-## Local development
+## Local environment
 
-On a supported workstation, copy .env.example to .env and replace the local-only database password. Start the database with Docker Compose, install requirements-dev.txt in a Python 3.13 virtual environment, export environment variables, run migrations, tests and then the development server.
+Copy `.env.example` to `.env`. The example admin and runtime passwords are for local development only. If changing the runtime password, update the database-init script and environment together. Existing PostgreSQL volumes do not rerun init scripts. Never remove a volume containing data you need.
 
-## Current implementation boundary
+Start with `docker compose up --build`. The API uses `saferoad_runtime`, a non-superuser member of `saferoad_app`. Migrations run separately as the local database administrator.
 
-The current API exposes liveness/readiness probes and the R14-01 audit-hash utility only. Incident reporting, identity, organisation isolation, verification, database audit/outbox, imports, analytics, evidence and black-spot workflows remain under implementation.
+## First organisation and user
 
-Do not use DEBUG mode, example credentials, or this development stack with real crash or personal data. Production requires managed secrets, TLS, restricted database roles, approved migrations, backups, monitoring and security qualification.
+Use the local development administrator only for initial provisioning. From a terminal with Docker Compose access:
+
+```bash
+docker compose run --rm --entrypoint python \
+  -e DB_USER=saferoad \
+  -e DB_PASSWORD=local-admin-only-change-me \
+  api manage.py create_saferoad_org --name "Demo Organisation" --org-type other
+```
+
+Copy the printed organisation UUID, then create a user and a role assignment:
+
+```bash
+docker compose run --rm --entrypoint python \
+  -e DB_USER=saferoad \
+  -e DB_PASSWORD=local-admin-only-change-me \
+  api manage.py create_saferoad_user \
+  --email reporter@example.invalid \
+  --full-name "Demo Reporter" \
+  --organisation-id YOUR_ORG_UUID \
+  --role-code reporter \
+  --role-name Reporter \
+  --capability report.read \
+  --capability report.create
+```
+
+The command prompts for a password without echoing it. Global role assignment requires the explicit `--global-role` flag. Example identities are synthetic; do not use them for real users.
+
+## API endpoints
+
+- `GET /health/live/` — process liveness.
+- `GET /health/ready/` — PostgreSQL/PostGIS and Redis readiness.
+- `GET /api/v1/auth/csrf/` — obtain a CSRF token.
+- `POST /api/v1/auth/login/` — session login; send the returned token in `X-CSRFToken`.
+- `GET /api/v1/auth/me/` — current authenticated identity.
+- `POST /api/v1/auth/logout/` — revoke the current database actor context and end the session.
+- `GET /api/v1/reports/` — organisation-scoped, read-only report list.
+- `GET /api/v1/reports/{id}/` — organisation-scoped report detail.
+
+Login is rate-limited using Redis. The application validates the server-side Django session before establishing transaction-local PostgreSQL actor context. RLS denies reads without valid actor context. Direct application-role DML is not granted.
+
+## Tests
+
+CI runs the PostgreSQL/PostGIS test suite. In a local environment, run tests using the admin database identity because test setup creates synthetic fixtures:
+
+```bash
+DB_USER=saferoad DB_PASSWORD=local-admin-only-change-me python manage.py test --verbosity 2
+```
+
+## Security boundary
+
+This is a development build, not a production deployment. No real crash or personal data. Production requires externally managed secrets, TLS, a separately managed runtime role, tested backup/restore, monitoring, incident response, legal/data governance approval, independent security review and release qualification.
