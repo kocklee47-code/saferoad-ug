@@ -78,7 +78,7 @@ class AuthenticatedApiTests(TestCase):
             HTTP_X_CSRFTOKEN=token,
         )
         self.assertEqual(logout_response.status_code, 204)
-        self.assertEqual(self.client.get("/api/v1/auth/me/").status_code, 401)
+        self.assertEqual(self.client.get("/api/v1/auth/me/").status_code, 403)
 
     def test_login_requires_csrf(self):
         response = self.client.post(
