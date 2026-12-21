@@ -109,7 +109,7 @@ AS $fn$
         WHERE ur.user_id = app_private.current_trusted_actor_id()
           AND ur.organisation_id = p_organisation_id
           AND ur.revoked_at IS NULL
-          AND r.code = p_role_code
+          AND r.capabilities ? p_capability_code
     )
 $fn$;
 
