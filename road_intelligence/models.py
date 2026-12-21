@@ -404,11 +404,22 @@ class AuditStreamAllocator(models.Model):
     stream_id = models.CharField(max_length=64, primary_key=True)
     next_sequence = models.PositiveBigIntegerField(default=1)
     updated_at = models.DateTimeField(default=timezone.now)
+    reserved_txid = models.BigIntegerField(null=True, blank=True)
+    reserved_sequence = models.PositiveBigIntegerField(null=True, blank=True)
+    reserved_previous_hash = models.CharField(max_length=64, null=True, blank=True)
+    reserved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "audit_stream_allocator"
         constraints = [
             models.CheckConstraint(condition=Q(next_sequence__gte=1), name="ck_audit_allocator_next_positive"),
+            models.CheckConstraint(
+                condition=(
+                    Q(reserved_txid__isnull=True, reserved_sequence__isnull=True, reserved_previous_hash__isnull=True, reserved_at__isnull=True)
+                    | Q(reserved_txid__isnull=False, reserved_sequence__isnull=False, reserved_previous_hash__isnull=False, reserved_at__isnull=False)
+                ),
+                name="ck_audit_allocator_reservation_consistent",
+            ),
         ]
 
 
