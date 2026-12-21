@@ -172,18 +172,18 @@ BEGIN
     END IF;
 
     IF v_row.expires_at <= v_now THEN
-        UPDATE public.idempotency_keys
+        UPDATE public.idempotency_keys AS ik
         SET request_hash = p_request_hash,
             state = 'in_progress',
             response_status = NULL,
             response_body = NULL,
             owner_token = p_owner_token,
-            fencing_generation = fencing_generation + 1,
+            fencing_generation = ik.fencing_generation + 1,
             lease_expires_at = v_now + make_interval(secs => p_lease_seconds),
             created_at = v_now,
             expires_at = v_now + interval '24 hours'
-        WHERE id = v_row.id
-        RETURNING * INTO v_row;
+        WHERE ik.id = v_row.id
+        RETURNING ik.* INTO v_row;
     ELSIF v_row.request_hash <> p_request_hash THEN
         result_state := 'conflict'; response_status := NULL; response_body := NULL;
         owner_token := v_row.owner_token; fencing_generation := v_row.fencing_generation;
@@ -199,15 +199,15 @@ BEGIN
         owner_token := v_row.owner_token; fencing_generation := v_row.fencing_generation;
         RETURN NEXT; RETURN;
     ELSE
-        UPDATE public.idempotency_keys
+        UPDATE public.idempotency_keys AS ik
         SET owner_token = p_owner_token,
             fencing_generation = CASE
-                WHEN owner_token = p_owner_token THEN fencing_generation
-                ELSE fencing_generation + 1
+                WHEN ik.owner_token = p_owner_token THEN ik.fencing_generation
+                ELSE ik.fencing_generation + 1
             END,
             lease_expires_at = v_now + make_interval(secs => p_lease_seconds)
-        WHERE id = v_row.id
-        RETURNING * INTO v_row;
+        WHERE ik.id = v_row.id
+        RETURNING ik.* INTO v_row;
     END IF;
 
     result_state := 'reserved'; response_status := NULL; response_body := NULL;
@@ -255,8 +255,8 @@ BEGIN
             RAISE EXCEPTION 'audit sequence already reserved in this transaction' USING ERRCODE = '55000';
         END IF;
         IF EXISTS (
-            SELECT 1 FROM public.audit_outbox
-            WHERE stream_id = p_stream_id AND sequence_number = v_reserved_sequence
+            SELECT 1 FROM public.audit_outbox ao
+            WHERE ao.stream_id = p_stream_id AND ao.sequence_number = v_reserved_sequence
         ) THEN
             RAISE EXCEPTION 'stale audit reservation conflicts with an outbox event' USING ERRCODE = '23514';
         END IF;
@@ -271,11 +271,11 @@ BEGIN
         WHERE stream_id = p_stream_id;
     END IF;
 
-    SELECT sequence_number, event_hash
+    SELECT ao.sequence_number, ao.event_hash
     INTO v_last_sequence, v_last_hash
-    FROM public.audit_outbox
-    WHERE stream_id = p_stream_id
-    ORDER BY sequence_number DESC
+    FROM public.audit_outbox ao
+    WHERE ao.stream_id = p_stream_id
+    ORDER BY ao.sequence_number DESC
     LIMIT 1;
 
     IF NOT FOUND THEN
