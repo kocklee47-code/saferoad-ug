@@ -1,4 +1,4 @@
-# D9 — Data Governance, Institutional Operating Model and Operational Procedures
+# D9 — Data Governance, Institutional Operating Model and Operational Procedures Specification
 
 **Revision:** 1.1 implementation consolidation  
 **Status:** Owner-approved governance framework; legal/institutional decisions remain open
