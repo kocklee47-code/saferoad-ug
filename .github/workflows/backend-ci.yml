@@ -1,15 +1,24 @@
 name: Backend CI
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: ["work/foundation-and-readiness"]
+    paths:
+      - "config/**"
+      - "health/**"
+      - "integrity/**"
+      - "requirements*.txt"
+      - "Dockerfile"
+      - "compose.yaml"
+      - ".devcontainer/**"
+      - ".github/workflows/backend-ci.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: saferoad-backend-ci-${{ github.event.pull_request.number || github.ref }}
+  group: saferoad-backend-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
