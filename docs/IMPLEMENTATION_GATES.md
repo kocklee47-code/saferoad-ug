@@ -6,8 +6,8 @@
 | G1 — D1 specification | Complete R13 baseline + R14 corrections and owner decision | **OWNER-APPROVED IMPLEMENTATION BASELINE**; original V1.1 source and independent review outstanding |
 | G2 — D2–D10 specifications | API, workflow, endpoints, roles, security, QA, infrastructure, governance and business specifications | **CONSOLIDATED AND COMMITTED**; legal/domain open decisions remain gated |
 | G3 — Development environment | Supported reproducible environment with DB/dependency setup | **CONFIGURED; OWNER LAUNCH REQUIRED** — Codespaces devcontainer and ephemeral CI runner |
-| G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — Django service and initial domain model classes in source; migration, API and security procedures incomplete |
-| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests executed | **PARTIAL** — 7 health/audit-hash tests passed in CI; newer model/migration CI run pending; RLS/integration tests absent |
+| G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — Django service, initial domain schema/migration and additional model definitions; APIs/RLS/procedures incomplete |
+| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests executed | **PARTIAL** — 18 tests passed on initial schema; additional model/black-spot/session tests pending CI; RLS tests absent |
 | G6 — Runtime and device verification | Browser/PWA and supported-device tests | **NOT STARTED** |
 | G7 — Security and operational readiness | Independent review, backup/restore, monitoring, incident response and secrets controls | **NOT STARTED** |
 | G8 — Pilot authorisation | Lawful basis, data governance and written institutional permissions | **NOT AUTHORISED** |
@@ -30,4 +30,4 @@ Record evidence ID, date/environment, source commit, command/action, expected an
 
 ## Current release statement
 
-SafeRoad UG is not a production release. Core domain model definitions have been added, but the migration, database security procedures, report APIs, verification workflow, audit persistence pipeline and deployment qualification remain incomplete.
+SafeRoad UG is not a production release. The initial schema/migration and 18 tests are CI-verified. Additional model work is awaiting CI. The full application, RLS enforcement, verification workflow, audit persistence pipeline and deployment qualification remain incomplete.
