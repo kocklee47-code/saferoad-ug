@@ -58,7 +58,7 @@ AS $fn$
     FROM public.session_identity AS si
     WHERE si.session_token = app_private.current_session_token()
       AND si.revoked_at IS NULL
-      AND si.expires_at > clock_timestamp()
+      AND si.expires_at > statement_timestamp()
     LIMIT 1
 $fn$;
 
