@@ -6,8 +6,8 @@
 | G1 — D1 specification | Complete R13 baseline + R14 corrections and owner decision | **OWNER-APPROVED IMPLEMENTATION BASELINE**; original V1.1 source and independent review outstanding |
 | G2 — D2–D10 specifications | API, workflow, endpoints, roles, security, QA, infrastructure, governance and business specifications | **CONSOLIDATED AND COMMITTED**; legal/domain open decisions remain gated |
 | G3 — Development environment | Supported reproducible environment with DB/dependency setup | **CONFIGURED; OWNER LAUNCH REQUIRED** — Codespaces devcontainer and ephemeral CI runner |
-| G4 — Backend implementation | Models, migrations, APIs, permissions, audit and workflows | **FOUNDATION ONLY** — Django service, health probes, R14 hash utility |
-| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests executed | **PARTIAL** — initial CI passed for service foundation; later hash suite run pending verification; RLS/integration tests not yet implemented |
+| G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — Django service and initial domain model classes in source; migration, API and security procedures incomplete |
+| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests executed | **PARTIAL** — 7 health/audit-hash tests passed in CI; newer model/migration CI run pending; RLS/integration tests absent |
 | G6 — Runtime and device verification | Browser/PWA and supported-device tests | **NOT STARTED** |
 | G7 — Security and operational readiness | Independent review, backup/restore, monitoring, incident response and secrets controls | **NOT STARTED** |
 | G8 — Pilot authorisation | Lawful basis, data governance and written institutional permissions | **NOT AUTHORISED** |
@@ -16,7 +16,7 @@
 ## Gate rules
 
 1. Passing a documentation gate does not pass an implementation or test gate.
-2. Owner approval of the D1–D10 specifications is not independent review or execution evidence.
+2. Owner approval of D1–D10 specifications is not independent review or execution evidence.
 3. Original D1 Version 1.1 source verification remains outstanding.
 4. Open legal/domain decisions must remain disabled or out of scope until resolved.
 5. CI evidence applies only to the exact source commit and environment actually tested.
@@ -30,4 +30,4 @@ Record evidence ID, date/environment, source commit, command/action, expected an
 
 ## Current release statement
 
-SafeRoad UG is not a production release. The repository contains a minimal Django/GeoDjango foundation and R14-01 hash utility, but no full domain application, RLS enforcement, verification workflow, audit persistence pipeline or deployment qualification. CI and Codespaces configuration do not themselves prove runtime success.
+SafeRoad UG is not a production release. Core domain model definitions have been added, but the migration, database security procedures, report APIs, verification workflow, audit persistence pipeline and deployment qualification remain incomplete.
