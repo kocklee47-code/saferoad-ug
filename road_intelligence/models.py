@@ -27,6 +27,11 @@ CASUALTY_SEVERITIES = [("killed", "Killed"), ("injured_serious", "Serious injury
 EVIDENCE_SCAN_STATES = [("pending", "Pending"), ("clean", "Clean"), ("quarantined", "Quarantined"), ("error", "Error")]
 IDEMPOTENCY_SCOPE_TYPES = [("user", "User"), ("anonymous", "Anonymous"), ("organisation", "Organisation")]
 IDEMPOTENCY_STATES = [("in_progress", "In progress"), ("completed", "Completed")]
+BLACK_SPOT_STATES = [("running", "Running"), ("completed", "Completed"), ("failed", "Failed")]
+IMPORT_STATES = [("staged", "Staged"), ("validated", "Validated"), ("rejected", "Rejected"), ("committed", "Committed"), ("rolled_back", "Rolled back")]
+SUBJECT_REQUEST_TYPES = [("access", "Access"), ("correction", "Correction"), ("erasure", "Erasure"), ("objection", "Objection"), ("other", "Other")]
+SUBJECT_REQUEST_STATES = [("received", "Received"), ("under_review", "Under review"), ("completed", "Completed"), ("rejected", "Rejected")]
+EXPORT_STATES = [("requested", "Requested"), ("approved", "Approved"), ("rejected", "Rejected"), ("generated", "Generated"), ("expired", "Expired")]
 OUTBOX_DELIVERY_STATES = [("pending", "Pending"), ("delivered", "Delivered"), ("dead_letter", "Dead letter")]
 
 
@@ -124,7 +129,7 @@ class CrashReport(models.Model):
     source_channel = models.CharField(max_length=16)
     reporter = models.ForeignKey(UserIdentity, null=True, blank=True, on_delete=models.PROTECT, related_name="submitted_reports")
     organisation = models.ForeignKey(Organisation, null=True, blank=True, on_delete=models.PROTECT, related_name="crash_reports")
-    import_batch_id = models.UUIDField(null=True, blank=True)
+    import_batch = models.ForeignKey("ImportBatch", db_column="import_batch_id", null=True, blank=True, on_delete=models.PROTECT, related_name="reports")
     version = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(default=timezone.now)
@@ -347,4 +352,187 @@ class IdempotencyKey(models.Model):
             models.CheckConstraint(condition=Q(scope_type__in=[x[0] for x in IDEMPOTENCY_SCOPE_TYPES]), name="ck_idempotency_scope_type"),
             models.CheckConstraint(condition=Q(state__in=[x[0] for x in IDEMPOTENCY_STATES]), name="ck_idempotency_state"),
             models.CheckConstraint(condition=Q(request_hash__regex=r"^[0-9a-f]{64}$"), name="ck_idempotency_hash_format"),
+        ]
+
+
+class AuditStreamAllocator(models.Model):
+    stream_id = models.CharField(max_length=64, primary_key=True)
+    next_sequence = models.PositiveBigIntegerField(default=1)
+    updated_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = "audit_stream_allocator"
+        constraints = [
+            models.CheckConstraint(condition=Q(next_sequence__gte=1), name="ck_audit_allocator_next_positive"),
+        ]
+
+
+class ActorAssertionJti(models.Model):
+    jti = models.UUIDField(primary_key=True)
+    actor = models.ForeignKey(UserIdentity, on_delete=models.PROTECT, related_name="assertion_jtis")
+    issued_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "actor_assertion_jti"
+        constraints = [
+            models.CheckConstraint(condition=Q(expires_at__gt=models.F("issued_at")), name="ck_assertion_jti_expiry_after_issue"),
+            models.CheckConstraint(condition=Q(revoked_at__isnull=True) | Q(revoked_at__gte=models.F("issued_at")), name="ck_assertion_jti_revoked_after_issue"),
+        ]
+
+
+class SessionIdentity(models.Model):
+    session_token = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    actor = models.ForeignKey(UserIdentity, on_delete=models.PROTECT, related_name="sessions")
+    assertion_jti = models.ForeignKey(ActorAssertionJti, db_column="assertion_jti", on_delete=models.PROTECT, related_name="sessions")
+    established_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField()
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "session_identity"
+        constraints = [
+            models.CheckConstraint(condition=Q(expires_at__gt=models.F("established_at")), name="ck_session_expiry_after_established"),
+            models.CheckConstraint(condition=Q(revoked_at__isnull=True) | Q(revoked_at__gte=models.F("established_at")), name="ck_session_revoked_after_established"),
+        ]
+
+
+class ImportBatch(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organisation = models.ForeignKey(Organisation, on_delete=models.PROTECT, related_name="import_batches")
+    imported_by = models.ForeignKey(UserIdentity, on_delete=models.PROTECT, related_name="import_batches")
+    source_filename = models.CharField(max_length=255, null=True, blank=True)
+    source_checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
+    status = models.CharField(max_length=16, choices=IMPORT_STATES, default="staged")
+    record_count = models.PositiveIntegerField(null=True, blank=True)
+    accepted_count = models.PositiveIntegerField(null=True, blank=True)
+    rejected_count = models.PositiveIntegerField(null=True, blank=True)
+    validation_report = models.JSONField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    validated_at = models.DateTimeField(null=True, blank=True)
+    committed_at = models.DateTimeField(null=True, blank=True)
+    rolled_back_at = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(null=True, blank=True)
+
+    class Meta:
+        db_table = "import_batches"
+        constraints = [
+            models.CheckConstraint(condition=Q(status__in=[x[0] for x in IMPORT_STATES]), name="ck_import_batch_status"),
+            models.CheckConstraint(condition=Q(record_count__isnull=True) | Q(record_count__gte=0), name="ck_import_record_count_nonnegative"),
+            models.CheckConstraint(condition=Q(accepted_count__isnull=True) | Q(accepted_count__gte=0), name="ck_import_accepted_nonnegative"),
+            models.CheckConstraint(condition=Q(rejected_count__isnull=True) | Q(rejected_count__gte=0), name="ck_import_rejected_nonnegative"),
+            models.CheckConstraint(condition=Q(source_checksum_sha256__isnull=True) | Q(source_checksum_sha256__regex=r"^[0-9a-f]{64}$"), name="ck_import_checksum_format"),
+        ]
+
+
+class BlackSpotRun(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    algorithm_version = models.CharField(max_length=64, null=True, blank=True)
+    algorithm_implementation = models.CharField(max_length=128, null=True, blank=True)
+    build_digest = models.CharField(max_length=128, null=True, blank=True)
+    cutoff_time = models.DateTimeField(null=True, blank=True)
+    parameters = models.JSONField(default=dict)
+    input_set_hash = models.CharField(max_length=64, null=True, blank=True)
+    output_summary = models.JSONField(null=True, blank=True)
+    random_seeds = models.JSONField(null=True, blank=True)
+    status = models.CharField(max_length=16, choices=BLACK_SPOT_STATES, default="running")
+    started_at = models.DateTimeField(default=timezone.now)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(UserIdentity, on_delete=models.PROTECT, related_name="black_spot_runs")
+
+    class Meta:
+        db_table = "black_spot_runs"
+        constraints = [
+            models.CheckConstraint(condition=Q(status__in=[x[0] for x in BLACK_SPOT_STATES]), name="ck_black_spot_status"),
+            models.CheckConstraint(condition=Q(input_set_hash__isnull=True) | Q(input_set_hash__regex=r"^[0-9a-f]{64}$"), name="ck_black_spot_input_hash"),
+            models.CheckConstraint(
+                condition=~Q(status="completed") | (
+                    Q(algorithm_version__isnull=False) &
+                    Q(algorithm_implementation__isnull=False) &
+                    Q(build_digest__isnull=False) &
+                    Q(cutoff_time__isnull=False) &
+                    Q(input_set_hash__isnull=False) &
+                    Q(output_summary__isnull=False) &
+                    Q(random_seeds__isnull=False) &
+                    Q(completed_at__isnull=False)
+                ),
+                name="ck_black_spot_completed_metadata",
+            ),
+        ]
+
+
+class BlackSpotRunInput(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    run = models.ForeignKey(BlackSpotRun, on_delete=models.PROTECT, related_name="inputs")
+    crash_report = models.ForeignKey(CrashReport, on_delete=models.PROTECT, related_name="black_spot_inputs")
+    report_version = models.PositiveIntegerField()
+    input_snapshot_hash = models.CharField(max_length=64)
+
+    class Meta:
+        db_table = "black_spot_run_inputs"
+        constraints = [
+            models.UniqueConstraint(fields=["run", "crash_report"], name="uq_black_spot_run_report"),
+            models.CheckConstraint(condition=Q(report_version__gte=1), name="ck_black_spot_input_version_positive"),
+            models.CheckConstraint(condition=Q(input_snapshot_hash__regex=r"^[0-9a-f]{64}$"), name="ck_black_spot_snapshot_hash"),
+        ]
+
+
+class BlackSpotRunOrganisation(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    run = models.ForeignKey(BlackSpotRun, on_delete=models.PROTECT, related_name="organisations")
+    organisation = models.ForeignKey(Organisation, on_delete=models.PROTECT, related_name="black_spot_runs")
+
+    class Meta:
+        db_table = "black_spot_run_organisations"
+        constraints = [
+            models.UniqueConstraint(fields=["run", "organisation"], name="uq_black_spot_run_organisation"),
+        ]
+
+
+class DataSubjectRequest(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    subject_ref = models.CharField(max_length=160)
+    request_type = models.CharField(max_length=32, choices=SUBJECT_REQUEST_TYPES)
+    status = models.CharField(max_length=32, choices=SUBJECT_REQUEST_STATES, default="received")
+    organisation = models.ForeignKey(Organisation, null=True, blank=True, on_delete=models.PROTECT, related_name="data_subject_requests")
+    requested_by = models.ForeignKey(UserIdentity, null=True, blank=True, on_delete=models.PROTECT, related_name="data_subject_requests")
+    requested_at = models.DateTimeField(default=timezone.now)
+    due_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    handled_by = models.ForeignKey(UserIdentity, null=True, blank=True, on_delete=models.PROTECT, related_name="handled_subject_requests")
+    outcome_notes = models.TextField(null=True, blank=True)
+
+    class Meta:
+        db_table = "data_subject_requests"
+        constraints = [
+            models.CheckConstraint(condition=Q(request_type__in=[x[0] for x in SUBJECT_REQUEST_TYPES]), name="ck_subject_request_type"),
+            models.CheckConstraint(condition=Q(status__in=[x[0] for x in SUBJECT_REQUEST_STATES]), name="ck_subject_request_status"),
+        ]
+
+
+class SensitiveExportRequest(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    requested_by = models.ForeignKey(UserIdentity, on_delete=models.PROTECT, related_name="sensitive_export_requests")
+    organisation = models.ForeignKey(Organisation, null=True, blank=True, on_delete=models.PROTECT, related_name="sensitive_export_requests")
+    export_type = models.CharField(max_length=64)
+    purpose = models.TextField()
+    filters = models.JSONField(default=dict)
+    status = models.CharField(max_length=16, choices=EXPORT_STATES, default="requested")
+    approved_by = models.ForeignKey(UserIdentity, null=True, blank=True, on_delete=models.PROTECT, related_name="approved_exports")
+    approved_at = models.DateTimeField(null=True, blank=True)
+    executed_at = models.DateTimeField(null=True, blank=True)
+    download_count = models.PositiveIntegerField(default=0)
+    artifact_key = models.CharField(max_length=512, null=True, blank=True)
+    artifact_checksum_sha256 = models.CharField(max_length=64, null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "sensitive_export_requests"
+        constraints = [
+            models.CheckConstraint(condition=Q(status__in=[x[0] for x in EXPORT_STATES]), name="ck_export_request_status"),
+            models.CheckConstraint(condition=Q(download_count__gte=0), name="ck_export_download_count_nonnegative"),
+            models.CheckConstraint(condition=Q(artifact_checksum_sha256__isnull=True) | Q(artifact_checksum_sha256__regex=r"^[0-9a-f]{64}$"), name="ck_export_checksum_format"),
         ]

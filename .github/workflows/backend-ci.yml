@@ -69,9 +69,13 @@ jobs:
       - name: Generate migration candidate
         run: |
           python manage.py makemigrations road_intelligence --noinput
-          echo "MIGRATION_BEGIN"
-          cat road_intelligence/migrations/0001_initial.py
-          echo "MIGRATION_END"
+          for migration in road_intelligence/migrations/0*.py; do
+            [ -f "$migration" ] || continue
+            case "$migration" in */__init__.py) continue ;; esac
+            echo "MIGRATION_FILE_BEGIN:$migration"
+            cat "$migration"
+            echo "MIGRATION_FILE_END:$migration"
+          done
       - name: Apply database migrations
         run: python manage.py migrate --noinput
       - name: Django system checks

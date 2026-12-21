@@ -69,3 +69,35 @@ class CoreDomainModelTests(TestCase):
             VerificationEvent.objects.create(
                 crash_report=report_a, report_version=1, to_status="under_review", actor=self.user
             )
+
+    def test_black_spot_completed_run_requires_reproducibility_metadata(self):
+        from .models import BlackSpotRun
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            BlackSpotRun.objects.create(created_by=self.user, status="completed")
+
+    def test_session_expiry_must_follow_establishment(self):
+        from .models import ActorAssertionJti, SessionIdentity
+        now = timezone.now()
+        jti = ActorAssertionJti.objects.create(actor=self.user, issued_at=now, expires_at=now + timezone.timedelta(minutes=5))
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            SessionIdentity.objects.create(
+                actor=self.user, assertion_jti=jti, established_at=now,
+                expires_at=now, revoked_at=None
+            )
+
+    def test_black_spot_input_version_must_belong_to_report(self):
+        from .models import BlackSpotRun, BlackSpotRunInput, CrashReportVersion
+        report_a = CrashReport.objects.create(
+            occurred_at=timezone.now(), severity="serious", data_class="test", source_channel="test"
+        )
+        report_b = CrashReport.objects.create(
+            occurred_at=timezone.now(), severity="serious", data_class="test", source_channel="test"
+        )
+        CrashReportVersion.objects.create(
+            crash_report=report_b, version=1, recorded_at=timezone.now(), snapshot={"synthetic": True}
+        )
+        run = BlackSpotRun.objects.create(created_by=self.user, parameters={})
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            BlackSpotRunInput.objects.create(
+                run=run, crash_report=report_a, report_version=1, input_snapshot_hash="0" * 64
+            )
