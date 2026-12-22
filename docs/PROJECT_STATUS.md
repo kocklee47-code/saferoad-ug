@@ -11,7 +11,8 @@ SafeRoad UG is a privately operated road-safety intelligence platform concept fo
 
 ## Verified engineering state
 
-- D1 R14 implementation baseline and D2–D10 specification consolidations are owner-approved for implementation. The original D1 V1.1 source has not been recovered; independent review evidence remains outstanding.
+- D1 R14: the owner approved the six specified correction areas for the R14 correction/evidence-closure work. The consolidated R14 master candidate is **NOT APPROVED**; the original D1 V1.1 source has not been recovered, independent review remains outstanding, and database-test evidence does not constitute specification approval.
+- D2–D10 working consolidations are present in the repository, but remain gated pending the required D1 approval and must not be represented as an owner-approved final specification set.
 - Django 5.2 / GeoDjango service foundation and core domain schema are implemented.
 - PostgreSQL 16 / PostGIS 3.4 migrations 0001–0009 apply in CI.
 - Forced row-level security is enabled across 24 core domain tables; capability-scoped organisation isolation is tested.
