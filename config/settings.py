@@ -73,6 +73,10 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+SAFEROAD_DATA_CLASS = os.environ.get("SAFEROAD_DATA_CLASS", "test").strip().lower()
+if SAFEROAD_DATA_CLASS not in {"test", "simulated"}:
+    raise ImproperlyConfigured("SAFEROAD_DATA_CLASS must be test or simulated; real-data intake is disabled.")
+
 AUTHENTICATION_BACKENDS = ["road_intelligence.auth_backend.UserIdentityBackend"]
 SESSION_COOKIE_NAME = "saferoad_sessionid"
 CSRF_COOKIE_NAME = "saferoad_csrftoken"
