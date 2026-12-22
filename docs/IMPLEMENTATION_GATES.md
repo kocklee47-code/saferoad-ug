@@ -3,8 +3,8 @@
 | Gate | Required evidence | Current disposition |
 |---|---|---|
 | G0 — Scope and ownership | Phase 1 scope, exclusions, owner and constraints | **RECORDED** |
-| G1 — D1 specification | R14 baseline and approved corrections, exact revision recorded | **OWNER-APPROVED FOR IMPLEMENTATION**; original V1.1 source recovery and independent review remain outstanding |
-| G2 — D2–D10 specifications | API, workflows, roles, security, QA, infrastructure, governance and business specifications | **OWNER-APPROVED CONSOLIDATIONS COMMITTED**; open legal/domain decisions remain gated |
+| G1 — D1 specification | Controlled R14 candidate, six corrections, source traceability and independent review | **SIX CORRECTION AREAS APPROVED FOR THE R14 WORK; CONSOLIDATED R14 MASTER CANDIDATE NOT APPROVED**; original V1.1 source recovery and independent review remain outstanding |
+| G2 — D2–D10 specifications | API, workflows, roles, security, QA, infrastructure, governance and business specifications | **WORKING CONSOLIDATIONS COMMITTED; GATED PENDING D1 APPROVAL**; open legal/domain decisions remain gated |
 | G3 — Development environment | Supported reproducible environment with DB/dependency setup | **CONFIGURED; CODESPACE LAUNCH AND RUNTIME CHECK REQUIRED** |
 | G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — domain schema, forced RLS, capability checks, session auth, report create/read APIs, idempotency and transactional audit/outbox path implemented |
 | G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests | **PARTIAL** — 53 tests passed in run 51191903234, including MAYA gateway and web-shell tests; broader product workflows and release testing remain outstanding |
@@ -23,13 +23,14 @@
 ## Gate rules
 
 1. A later gate cannot be marked passed merely because an earlier document exists.
-2. Owner approval of specifications is not independent review or execution evidence.
-3. Original D1 V1.1 source recovery and independent review remain outstanding.
-4. Open legal/domain decisions must remain disabled or out of scope until resolved.
-5. CI evidence applies only to the exact source commit and environment actually tested.
-6. No paid infrastructure, hardware, subscription or contractor commitment is authorised.
-7. No real crash or personal data before legal, security and governance controls are implemented and separately qualified.
-8. No production deployment or institutional representation is authorised by these engineering documents.
+2. Approval of the six R14 correction areas is not approval of the consolidated R14 master candidate, independent review or execution evidence.
+3. D2–D10 working consolidations remain gated pending D1 approval.
+4. Original D1 V1.1 source recovery and independent review remain outstanding.
+5. Open legal/domain decisions must remain disabled or out of scope until resolved.
+6. CI evidence applies only to the exact source commit and environment actually tested.
+7. No paid infrastructure, hardware, subscription or contractor commitment is authorised.
+8. No real crash or personal data before legal, security and governance controls are implemented and separately qualified.
+9. No production deployment or institutional representation is authorised by these engineering documents.
 
 ## Current release statement
 
