@@ -16,7 +16,7 @@ The repository now includes:
 - a GitHub Codespaces devcontainer configuration;
 - Docker Compose services for PostgreSQL 16/PostGIS 3.4, Redis, a one-shot migration service and the restricted Django API runtime;
 - a non-superuser runtime login role separate from the migration administrator;
-- CI that creates and verifies the runtime role and runs 38 backend tests.
+- CI that creates and verifies the runtime role and runs 53 backend tests. The latest recorded successful run is 51191903234 (53/53) on source commit `dbfb4f168d440a32a3ffe79fb970d2fab086ee8c`; this is CI evidence, not a successful Codespaces launch.
 
 The configuration is committed; a Codespace has not been created or runtime-tested by the owner. Launching it requires an owner action in GitHub UI.
 
