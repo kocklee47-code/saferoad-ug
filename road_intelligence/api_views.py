@@ -136,6 +136,7 @@ class LoginView(APIView):
                 "full_name": user.full_name,
                 "email": user.email,
                 "phone": user.phone,
+                "organisation_id": str(user.organisation_id) if user.organisation_id else None,
             }
         })
 
@@ -160,6 +161,7 @@ class MeView(APIView):
             "full_name": user.full_name,
             "email": user.email,
             "phone": user.phone,
+            "organisation_id": str(user.organisation_id) if user.organisation_id else None,
         })
 
 

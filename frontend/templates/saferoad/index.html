@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b3f">
+  <title>SafeRoad UG — Road Intelligence</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#152b3b;background:#f3f6f8;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
+    .top{background:#102b3f;color:#fff;padding:18px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{font-size:19px;font-weight:750;letter-spacing:.01em}.sub{font-size:12px;color:#b9cbd5;margin-top:3px}
+    .pill{font-size:11px;border:1px solid #b9cbd5;border-radius:999px;padding:5px 9px;color:#d8e7ed;white-space:nowrap}
+    main{max-width:1180px;margin:28px auto;padding:0 18px 90px}.notice{background:#fff7df;border:1px solid #e7d39b;border-radius:10px;padding:12px 14px;color:#59451b;font-size:13px;line-height:1.5;margin-bottom:18px}
+    .card{background:white;border:1px solid #e0e7eb;border-radius:14px;padding:20px;box-shadow:0 5px 20px #18394a0b}
+    .login{max-width:440px;margin:9vh auto}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;font-weight:650;color:#355064}
+    input,select,textarea{width:100%;border:1px solid #cbd7de;border-radius:8px;padding:11px 12px;background:white;color:#142b3b}
+    input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #7ec4de;outline-offset:2px}
+    .primary{background:#12647d;color:white;border:0;border-radius:8px;padding:11px 16px;font-weight:650}.secondary{background:#edf3f6;color:#244456;border:1px solid #d2dfe6;border-radius:8px;padding:10px 13px}
+    .danger{background:#fff0ef;color:#8a2e2b;border:1px solid #efc7c4;border-radius:8px;padding:9px 12px}
+    .muted{color:#657b88;font-size:13px}.error{color:#a12c28;font-size:13px;margin-top:10px}.ok{color:#17623c;font-size:13px;margin-top:10px}
+    .headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}.headrow h1{font-size:24px;margin:0}.actions{display:flex;gap:8px;align-items:center}
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.stack{display:grid;gap:18px}.card h2{font-size:17px;margin:0 0 14px}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+    .stat{background:#f6f9fa;border:1px solid #e6edf0;border-radius:10px;padding:14px}.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:#657b88}
+    table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #e9eef1}th{color:#5a7180;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+    .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.full{grid-column:1/-1}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .maya{position:fixed;right:18px;bottom:18px;width:min(390px,calc(100vw - 36px));z-index:5}.maya-toggle{float:right;border:0;border-radius:999px;background:#12647d;color:white;padding:13px 18px;box-shadow:0 8px 25px #0c2e4050;font-weight:700}
+    .chat{clear:both;margin-bottom:10px;background:white;border:1px solid #cbd8df;border-radius:14px;box-shadow:0 12px 40px #102b3f24;overflow:hidden}
+    .chathead{background:#102b3f;color:white;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}.chatbody{height:310px;overflow:auto;padding:12px;background:#f6f9fa;display:flex;flex-direction:column;gap:9px}
+    .bubble{max-width:90%;white-space:pre-wrap;line-height:1.45;font-size:13px;padding:10px 12px;border-radius:12px;background:white;border:1px solid #e1e9ed;align-self:flex-start}
+    .bubble.user{background:#e2f1f6;border-color:#c5e2eb;align-self:flex-end}.chatform{padding:10px;display:flex;gap:7px}.chatform input{min-width:0}.chatwarning{padding:7px 12px;background:#fff7df;color:#59451b;font-size:11px}
+    .hidden{display:none!important}.foot{font-size:11px;color:#70828c;text-align:center;margin-top:22px}
+    @media(max-width:780px){.grid{grid-template-columns:1fr}.statrow{grid-template-columns:1fr 1fr}.top{align-items:flex-start}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}main{margin-top:18px}.login{margin:5vh auto}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div><div class="brand">SafeRoad UG</div><div class="sub">Road Intelligence · Private platform concept</div></div>
+    <span class="pill">TEST / SIMULATED ENVIRONMENT</span>
+  </header>
+  <main>
+    <div class="notice"><strong>Development environment.</strong> This is not an official government system or production service. Do not enter real crash, medical, identity, vehicle-registration or other sensitive personal information.</div>
+    <section id="login" class="card login">
+      <h1 style="font-size:22px;margin:0 0 6px">Sign in</h1>
+      <p class="muted">Use an account provisioned for this SafeRoad development environment.</p>
+      <form id="loginForm">
+        <div class="field"><label for="identifier">Email</label><input id="identifier" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <button class="primary" type="submit">Sign in</button><div id="loginError" class="error" role="alert"></div>
+      </form>
+    </section>
+    <section id="workspace" class="hidden">
+      <div class="headrow"><div><h1>Road Intelligence</h1><div id="welcome" class="muted"></div></div><div class="actions"><button id="refresh" class="secondary">Refresh</button><button id="logout" class="danger">Sign out</button></div></div>
+      <div class="statrow">
+        <div class="stat"><strong id="totalReports">—</strong><span>Reports visible to this account</span></div>
+        <div class="stat"><strong id="verifiedReports">—</strong><span>Verified in current result set</span></div>
+        <div class="stat"><strong>TEST</strong><span>Server-controlled data class</span></div>
+      </div>
+      <div class="grid">
+        <div class="stack">
+          <section class="card"><h2>Incident register</h2><div id="reportStatus" class="muted">Loading reports…</div><div style="overflow:auto"><table><thead><tr><th>Occurred</th><th>Severity</th><th>Verification</th><th>Road</th></tr></thead><tbody id="reportsBody"></tbody></table></div></section>
+          <section class="card"><h2>Submit a test incident</h2><p class="muted">Submissions are stored as test data in this environment and remain unverified.</p>
+            <form id="reportForm"><div class="formgrid">
+              <div class="field"><label for="occurred">Date and time</label><input id="occurred" type="datetime-local" required></div>
+              <div class="field"><label for="severity">Severity</label><select id="severity"><option value="fatal">Fatal</option><option value="serious" selected>Serious</option><option value="slight">Slight</option><option value="damage">Damage only</option></select></div>
+              <div class="field full"><label for="road">Road name (optional)</label><input id="road" maxlength="255"></div>
+              <div class="field"><label for="latitude">Latitude (optional)</label><input id="latitude" type="number" step="any" min="-90" max="90"></div>
+              <div class="field"><label for="longitude">Longitude (optional)</label><input id="longitude" type="number" step="any" min="-180" max="180"></div>
+              <div class="field full"><div class="row"><button type="button" id="locate" class="secondary">Use device location</button><span id="locationStatus" class="muted">Location is optional.</span></div></div>
+            </div><button class="primary" type="submit">Submit test report</button><div id="reportMessage" class="muted" role="status"></div></form>
+          </section>
+        </div>
+        <section class="card"><h2>Platform notes</h2><p class="muted">This working interface currently provides authenticated sign-in, organisation-scoped report listing, and test report submission. Verification, offline synchronisation, evidence storage, GIS analysis, dashboards and exports are not yet implemented in this interface.</p><p class="muted">Only authorised users can access organisation-scoped records. The server controls the data classification and verification state.</p><h2 style="margin-top:24px">MAYA assistant</h2><p class="muted">MAYA can explain SafeRoad workflows and general road-safety concepts. It does not access your reports, verify incidents or make enforcement decisions.</p><button id="openMaya" class="secondary">Open MAYA assistant</button></section>
+      </div>
+    </section>
+    <div class="foot">SafeRoad UG · Development build · No government endorsement · No real-data processing</div>
+  </main>
+  <aside class="maya">
+    <div id="chatPanel" class="chat hidden">
+      <div class="chathead"><strong>MAYA · SafeRoad assistant</strong><button id="closeMaya" class="secondary" style="padding:4px 8px">Close</button></div>
+      <div id="chatMessages" class="chatbody"><div class="bubble">Hello. I’m MAYA. I can explain SafeRoad workflows and general road-safety information.</div></div>
+      <div class="chatwarning">Do not enter names, phone numbers, registration numbers, exact personal locations or sensitive incident details. Chat is sent to the configured MAYA service.</div>
+      <form id="chatForm" class="chatform"><input id="chatInput" maxlength="4000" placeholder="Ask MAYA…" autocomplete="off" required><button class="primary" type="submit">Send</button></form>
+      <div id="chatError" class="error" style="padding:0 12px 8px"></div>
+    </div>
+    <button id="mayaToggle" class="maya-toggle">Ask MAYA</button>
+  </aside>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let csrf = "";
+  let history = [];
+  let currentUser = null;
+  async function jsonFetch(url, options={}) {
+    const headers = {"Content-Type":"application/json", ...(options.headers||{})};
+    if (options.method && options.method !== "GET") headers["X-CSRFToken"] = csrf;
+    const response = await fetch(url, {...options, headers, credentials:"same-origin"});
+    let body = {};
+    try { body = await response.json(); } catch (_) {}
+    if (!response.ok) throw new Error(body.detail || body.error || "Request failed (" + response.status + ")");
+    return body;
+  }
+  async function refreshCsrf() {
+    const result = await fetch("/api/v1/auth/csrf/", {credentials:"same-origin"});
+    if (!result.ok) throw new Error("Could not initialise secure session.");
+    csrf = (await result.json()).csrfToken;
+  }
+  function showError(id, message) { $(id).textContent = message || ""; }
+  function showWorkspace(user) {
+    currentUser = user;
+    $("login").classList.add("hidden");
+    $("workspace").classList.remove("hidden");
+    $("welcome").textContent = "Signed in as " + (user.full_name || user.email);
+    loadReports();
+  }
+  async function loadReports() {
+    $("reportStatus").textContent = "Loading reports…";
+    try {
+      const result = await jsonFetch("/api/v1/reports/?limit=50");
+      $("totalReports").textContent = result.total;
+      $("verifiedReports").textContent = result.results.filter(x => x.verification_status === "verified").length;
+      $("reportsBody").replaceChildren();
+      for (const report of result.results) {
+        const tr = document.createElement("tr");
+        for (const value of [new Date(report.occurred_at).toLocaleString(), report.severity, report.verification_status, report.road_name || "—"]) {
+          const td = document.createElement("td"); td.textContent = value; tr.appendChild(td);
+        }
+        $("reportsBody").appendChild(tr);
+      }
+      $("reportStatus").textContent = result.results.length ? "Showing up to 50 organisation-scoped reports." : "No reports are available to this account.";
+    } catch (error) { $("reportStatus").textContent = error.message; }
+  }
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault(); showError("loginError", "");
+    try {
+      await refreshCsrf();
+      const result = await jsonFetch("/api/v1/auth/login/", {method:"POST",body:JSON.stringify({identifier:$("identifier").value,password:$("password").value})});
+      $("password").value = "";
+      showWorkspace(result.user);
+    } catch (error) { showError("loginError", error.message); }
+  });
+  $("logout").addEventListener("click", async () => {
+    try { await jsonFetch("/api/v1/auth/logout/", {method:"POST",body:"{}"}); }
+    catch (_) {}
+    currentUser = null; history = [];
+    $("workspace").classList.add("hidden"); $("login").classList.remove("hidden");
+    $("chatPanel").classList.add("hidden");
+  });
+  $("refresh").addEventListener("click", loadReports);
+  $("locate").addEventListener("click", () => {
+    if (!navigator.geolocation) { $("locationStatus").textContent = "Device location is unavailable."; return; }
+    $("locationStatus").textContent = "Requesting location permission…";
+    navigator.geolocation.getCurrentPosition(position => {
+      $("latitude").value = position.coords.latitude.toFixed(7);
+      $("longitude").value = position.coords.longitude.toFixed(7);
+      $("locationStatus").textContent = "Location captured (accuracy " + Math.round(position.coords.accuracy) + " m).";
+      $("locationStatus").dataset.accuracy = String(position.coords.accuracy);
+    }, () => { $("locationStatus").textContent = "Location permission denied or unavailable."; }, {enableHighAccuracy:true,timeout:10000,maximumAge:30000});
+  });
+  $("reportForm").addEventListener("submit", async event => {
+    event.preventDefault(); showError("reportMessage", "");
+    try {
+      const payload = {
+        organisation_id: currentUser.organisation_id,
+        occurred_at: new Date($("occurred").value).toISOString(),
+        severity: $("severity").value,
+        casualty_assessment_status: "not_assessed"
+      };
+      if ($("road").value.trim()) payload.road_name = $("road").value.trim();
+      const lat = $("latitude").value, lon = $("longitude").value;
+      if (lat !== "" || lon !== "") {
+        if (lat === "" || lon === "") throw new Error("Enter both latitude and longitude, or leave both blank.");
+        payload.location = {type:"Point",coordinates:[Number(lon),Number(lat)]};
+        payload.location_source = $("locationStatus").dataset.accuracy ? "gps" : "manual";
+        if ($("locationStatus").dataset.accuracy) payload.location_accuracy_m = Number($("locationStatus").dataset.accuracy);
+      }
+      const idempotency = (crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+      const result = await jsonFetch("/api/v1/reports/", {method:"POST",headers:{"Idempotency-Key":idempotency},body:JSON.stringify(payload)});
+      showError("reportMessage", "Test report submitted: " + result.id);
+      $("reportForm").reset(); $("locationStatus").textContent = "Location is optional."; delete $("locationStatus").dataset.accuracy;
+      loadReports();
+    } catch (error) { showError("reportMessage", error.message); }
+  });
+  function addBubble(text, role) {
+    const div = document.createElement("div"); div.className = "bubble" + (role === "user" ? " user" : "");
+    div.textContent = text; $("chatMessages").appendChild(div); $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+  }
+  function toggleChat(open) { $("chatPanel").classList.toggle("hidden", !open); $("mayaToggle").classList.toggle("hidden", open); if(open) $("chatInput").focus(); }
+  $("mayaToggle").addEventListener("click", () => toggleChat(true));
+  $("openMaya").addEventListener("click", () => toggleChat(true));
+  $("closeMaya").addEventListener("click", () => toggleChat(false));
+  $("chatForm").addEventListener("submit", async event => {
+    event.preventDefault(); const message = $("chatInput").value.trim(); if(!message) return;
+    $("chatInput").value = ""; addBubble(message,"user"); showError("chatError","Sending…");
+    try {
+      const result = await jsonFetch("/api/v1/maya/chat/", {method:"POST",body:JSON.stringify({message,history:history.slice(-10)})});
+      addBubble(result.reply,"assistant");
+      history.push({role:"user",content:message},{role:"assistant",content:result.reply});
+      history = history.slice(-10); showError("chatError", result.source === "offline" ? "MAYA offline response" : "");
+    } catch(error) { showError("chatError",error.message); }
+  });
+  $("occurred").value = new Date(Date.now()-60000).toISOString().slice(0,16);
+  refreshCsrf().catch(error => showError("loginError",error.message));
+  (async () => {
+    try { await refreshCsrf(); const me = await jsonFetch("/api/v1/auth/me/"); showWorkspace(me); }
+    catch (_) {}
+  })();
+})();
+</script>
+</body>
+</html>

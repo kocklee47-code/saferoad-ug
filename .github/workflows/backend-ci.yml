@@ -5,6 +5,7 @@ on:
     branches: ["work/foundation-and-readiness"]
     paths:
       - "config/**"
+      - "frontend/**"
       - "health/**"
       - "integrity/**"
       - "road_intelligence/**"

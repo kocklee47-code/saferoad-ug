@@ -269,3 +269,86 @@ class AuthenticatedApiTests(TestCase):
             HTTP_X_CSRFTOKEN=token,
         )
         self.assertEqual(blocked.status_code, 429)
+
+
+class MayaGatewayTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.org = Organisation.objects.create(name="MAYA Test Org", org_type="other")
+        self.user = UserIdentity.objects.create(
+            email="maya-user@example.invalid",
+            full_name="MAYA User",
+            organisation=self.org,
+            password_hash=make_password("Strong-Maya-Password-2026"),
+        )
+        role = Role.objects.create(
+            code="maya_reporter",
+            name="MAYA Reporter",
+            capabilities=["report.read"],
+        )
+        UserRole.objects.create(user=self.user, role=role, organisation=self.org)
+        self.client = Client(enforce_csrf_checks=True)
+
+    def login(self):
+        csrf = self.client.get("/api/v1/auth/csrf/").json()["csrfToken"]
+        response = self.client.post(
+            "/api/v1/auth/login/",
+            {"identifier": self.user.email, "password": "Strong-Maya-Password-2026"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+
+    def test_maya_gateway_requires_authentication(self):
+        response = self.client.post(
+            "/api/v1/maya/chat/", {"message": "Hello"}, content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 403)
+
+    @override_settings(MAYA_BACKEND_URL="")
+    def test_maya_gateway_is_disabled_without_backend_configuration(self):
+        self.login()
+        response = self.client.post(
+            "/api/v1/maya/chat/", {"message": "Hello"}, content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 503)
+
+    @override_settings(MAYA_BACKEND_URL="https://maya.example.invalid", MAYA_SERVICE_TOKEN="test-service-token")
+    @patch("road_intelligence.api_views.urlopen")
+    def test_maya_gateway_proxies_only_chat_payload_server_side(self, mock_urlopen):
+        self.login()
+        mock_urlopen.return_value.__enter__.return_value.read.return_value = json.dumps({
+            "reply": "Hello from MAYA.", "source": "deterministic", "version": "2.2"
+        }).encode("utf-8")
+        response = self.client.post(
+            "/api/v1/maya/chat/",
+            {"message": "Hello MAYA", "history": [{"role": "user", "content": "Hi"}]},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["reply"], "Hello from MAYA.")
+        self.assertEqual(response["Cache-Control"], "no-store")
+        outbound = mock_urlopen.call_args.args[0]
+        self.assertEqual(outbound.full_url, "https://maya.example.invalid/chat")
+        self.assertEqual(outbound.get_header("Authorization"), "Bearer test-service-token")
+        payload = json.loads(outbound.data.decode("utf-8"))
+        self.assertEqual(payload["app"], "saferoad")
+        self.assertNotIn("user_id", payload)
+        self.assertNotIn("organisation_id", payload)
+
+    def test_maya_gateway_rejects_oversized_history(self):
+        self.login()
+        response = self.client.post(
+            "/api/v1/maya/chat/",
+            {"message": "Hello", "history": [{"role": "user", "content": "x" * 2001}]},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+
+class FrontendShellTests(SimpleTestCase):
+    def test_home_page_renders_safe_road_and_maya_shell(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "SafeRoad UG")
+        self.assertContains(response, "MAYA")

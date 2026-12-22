@@ -50,12 +50,15 @@ The example administrator password is development-only. Never reuse it outside a
 - `POST /api/v1/auth/logout/` — revoke the current database actor context and end the session.
 - `GET /api/v1/reports/` — organisation/capability-scoped, read-only report list.
 - `GET /api/v1/reports/{id}/` — organisation/capability-scoped report detail.
+- `POST /api/v1/maya/chat/` — authenticated, rate-limited server-side MAYA gateway; accepts chat text only.
+
+Set `MAYA_BACKEND_URL` and `MAYA_SERVICE_TOKEN` in the server environment to enable the embedded MAYA assistant. Never place either secret in browser code. The gateway forwards only chat text and short conversation history; it does not forward report records, evidence, account IDs or organisation IDs. Do not enter identifying or sensitive crash information in MAYA chat. The assistant cannot verify incidents or make enforcement decisions.
 
 The API uses Django session authentication. Unauthenticated protected endpoints return HTTP 403 under DRF SessionAuthentication. Login is CSRF-protected and rate-limited through Redis. The application validates the server-side session before establishing transaction-local PostgreSQL actor context. Direct application-role domain DML is not granted.
 
 ## Tests
 
-CI runs the full PostgreSQL/PostGIS/Redis test suite. It verifies migrations, the runtime database role, Django system checks, 38 automated tests and migration drift. In a local development environment, run tests using the admin database identity because test setup creates synthetic fixtures:
+CI runs the full PostgreSQL/PostGIS/Redis test suite. It verifies migrations, the runtime database role, Django system checks, 48 automated tests and migration drift. In a local development environment, run tests using the admin database identity because test setup creates synthetic fixtures:
 
 ```bash
 DB_USER=saferoad DB_PASSWORD=local-admin-only-change-me python manage.py test --verbosity 2
