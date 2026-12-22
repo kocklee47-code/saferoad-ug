@@ -301,6 +301,15 @@ class MayaGatewayTests(TestCase):
         )
         self.assertEqual(response.status_code, 200, response.content)
 
+    def post_maya(self, payload):
+        csrf = self.client.get("/api/v1/auth/csrf/").json()["csrfToken"]
+        return self.client.post(
+            "/api/v1/maya/chat/",
+            payload,
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+
     def test_maya_gateway_requires_authentication(self):
         response = self.client.post(
             "/api/v1/maya/chat/", {"message": "Hello"}, content_type="application/json"
@@ -310,9 +319,7 @@ class MayaGatewayTests(TestCase):
     @override_settings(MAYA_BACKEND_URL="")
     def test_maya_gateway_is_disabled_without_backend_configuration(self):
         self.login()
-        response = self.client.post(
-            "/api/v1/maya/chat/", {"message": "Hello"}, content_type="application/json"
-        )
+        response = self.post_maya({"message": "Hello"})
         self.assertEqual(response.status_code, 503)
 
     @override_settings(MAYA_BACKEND_URL="https://maya.example.invalid", MAYA_SERVICE_TOKEN="test-service-token")
@@ -322,10 +329,8 @@ class MayaGatewayTests(TestCase):
         mock_urlopen.return_value.__enter__.return_value.read.return_value = json.dumps({
             "reply": "Hello from MAYA.", "source": "deterministic", "version": "2.2"
         }).encode("utf-8")
-        response = self.client.post(
-            "/api/v1/maya/chat/",
-            {"message": "Hello MAYA", "history": [{"role": "user", "content": "Hi"}]},
-            content_type="application/json",
+        response = self.post_maya(
+            {"message": "Hello MAYA", "history": [{"role": "user", "content": "Hi"}]}
         )
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(response.json()["reply"], "Hello from MAYA.")
@@ -340,10 +345,8 @@ class MayaGatewayTests(TestCase):
 
     def test_maya_gateway_rejects_oversized_history(self):
         self.login()
-        response = self.client.post(
-            "/api/v1/maya/chat/",
-            {"message": "Hello", "history": [{"role": "user", "content": "x" * 2001}]},
-            content_type="application/json",
+        response = self.post_maya(
+            {"message": "Hello", "history": [{"role": "user", "content": "x" * 2001}]}
         )
         self.assertEqual(response.status_code, 400)
 
