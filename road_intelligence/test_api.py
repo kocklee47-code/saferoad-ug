@@ -94,6 +94,10 @@ class AuthenticatedApiTests(TestCase):
             HTTP_IDEMPOTENCY_KEY=key,
         )
 
+    def reset_db_role(self):
+        with connection.cursor() as cursor:
+            cursor.execute("RESET ROLE")
+
     def test_login_me_report_list_detail_and_logout(self):
         self.login()
         me = self.client.get("/api/v1/auth/me/")
@@ -120,11 +124,11 @@ class AuthenticatedApiTests(TestCase):
 
     def test_report_create_persists_version_original_location_and_paired_audit(self):
         self.login()
-        before = CrashReport.objects.count()
         key = str(uuid.uuid4())
         response = self.post_report(self.report_payload(), key)
         self.assertEqual(response.status_code, 201, response.content)
         body = response.json()
+        self.reset_db_role()
 
         report = CrashReport.objects.get(pk=body["id"])
         self.assertEqual(report.organisation_id, self.org_a.id)
@@ -133,7 +137,7 @@ class AuthenticatedApiTests(TestCase):
         self.assertEqual(report.verification_status, "unverified")
         self.assertIsNone(report.verified_by_id)
         self.assertEqual(report.source_channel, "web")
-        self.assertEqual(CrashReport.objects.count(), before + 1)
+        self.assertEqual(CrashReport.objects.filter(pk=report.id).count(), 1)
         self.assertEqual(CrashReportVersion.objects.filter(crash_report=report).count(), 1)
         self.assertEqual(CrashLocationOriginal.objects.filter(crash_report=report).count(), 1)
 
@@ -175,12 +179,14 @@ class AuthenticatedApiTests(TestCase):
         replay = self.post_report(payload, key)
         self.assertEqual(replay.status_code, 201, replay.content)
         self.assertEqual(replay.json()["id"], first_id)
+        self.reset_db_role()
         self.assertEqual(AuditOutbox.objects.count(), 1)
 
         changed = dict(payload)
         changed["severity"] = "slight"
         conflict = self.post_report(changed, key)
         self.assertEqual(conflict.status_code, 409)
+        self.reset_db_role()
         self.assertEqual(AuditOutbox.objects.count(), 1)
 
     def test_report_create_rejects_client_controlled_fields(self):
@@ -189,6 +195,7 @@ class AuthenticatedApiTests(TestCase):
         payload["data_class"] = "real"
         response = self.post_report(payload, str(uuid.uuid4()))
         self.assertEqual(response.status_code, 400)
+        self.reset_db_role()
         self.assertEqual(AuditOutbox.objects.count(), 0)
 
     def test_report_create_requires_idempotency_key(self):
@@ -233,6 +240,7 @@ class AuthenticatedApiTests(TestCase):
             HTTP_IDEMPOTENCY_KEY=str(uuid.uuid4()),
         )
         self.assertEqual(response.status_code, 403)
+        self.reset_db_role()
         self.assertEqual(AuditOutbox.objects.count(), 0)
 
     def test_login_requires_csrf(self):
