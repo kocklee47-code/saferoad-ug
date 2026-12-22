@@ -52,6 +52,8 @@ services:
       DJANGO_SECRET_KEY: local-development-only
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
       SAFEROAD_DATA_CLASS: test
+      MAYA_BACKEND_URL: ${MAYA_BACKEND_URL:-}
+      MAYA_SERVICE_TOKEN: ${MAYA_SERVICE_TOKEN:-}
       DB_NAME: saferoad
       DB_USER: saferoad_runtime
       DB_PASSWORD: ${DB_PASSWORD:-local-only-change-me}

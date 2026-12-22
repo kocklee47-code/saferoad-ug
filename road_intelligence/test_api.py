@@ -5,7 +5,7 @@ from unittest.mock import patch
 from django.contrib.auth.hashers import make_password
 from django.core.cache import cache
 from django.db import connection
-from django.test import Client, SimpleTestCase, TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
 from integrity.audit_hash import audit_event_hash
