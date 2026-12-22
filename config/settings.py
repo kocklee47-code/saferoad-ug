@@ -73,6 +73,14 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+MAYA_BACKEND_URL = os.environ.get("MAYA_BACKEND_URL", "").strip().rstrip("/")
+MAYA_SERVICE_TOKEN = os.environ.get("MAYA_SERVICE_TOKEN", "").strip()
+if MAYA_BACKEND_URL and not DEBUG:
+    if not MAYA_BACKEND_URL.startswith("https://"):
+        raise ImproperlyConfigured("MAYA_BACKEND_URL must use HTTPS outside DEBUG mode.")
+    if not MAYA_SERVICE_TOKEN:
+        raise ImproperlyConfigured("MAYA_SERVICE_TOKEN is required when MAYA is enabled outside DEBUG mode.")
+
 SAFEROAD_DATA_CLASS = os.environ.get("SAFEROAD_DATA_CLASS", "test").strip().lower()
 if SAFEROAD_DATA_CLASS not in {"test", "simulated"}:
     raise ImproperlyConfigured("SAFEROAD_DATA_CLASS must be test or simulated; real-data intake is disabled.")
