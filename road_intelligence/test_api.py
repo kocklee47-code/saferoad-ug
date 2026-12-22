@@ -351,7 +351,7 @@ class MayaGatewayTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
 
-class FrontendShellTests(SimpleTestCase):
+class FrontendShellTests(TestCase):
     def test_home_page_renders_safe_road_and_maya_shell(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
