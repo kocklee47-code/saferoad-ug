@@ -387,6 +387,9 @@ class IdempotencyKey(models.Model):
     owner_token = models.UUIDField(null=True, blank=True)
     fencing_generation = models.PositiveBigIntegerField(default=0)
     lease_expires_at = models.DateTimeField(null=True, blank=True)
+    commit_txid = models.BigIntegerField(null=True, blank=True)
+    commit_owner_token = models.UUIDField(null=True, blank=True)
+    commit_fencing_generation = models.PositiveBigIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     expires_at = models.DateTimeField()
 
@@ -397,6 +400,13 @@ class IdempotencyKey(models.Model):
             models.CheckConstraint(condition=Q(scope_type__in=[x[0] for x in IDEMPOTENCY_SCOPE_TYPES]), name="ck_idempotency_scope_type"),
             models.CheckConstraint(condition=Q(state__in=[x[0] for x in IDEMPOTENCY_STATES]), name="ck_idempotency_state"),
             models.CheckConstraint(condition=Q(request_hash__regex=r"^[0-9a-f]{64}$"), name="ck_idempotency_hash_format"),
+            models.CheckConstraint(
+                condition=(
+                    Q(commit_txid__isnull=True, commit_owner_token__isnull=True, commit_fencing_generation__isnull=True)
+                    | Q(commit_txid__isnull=False, commit_owner_token__isnull=False, commit_fencing_generation__isnull=False)
+                ),
+                name="ck_idempotency_commit_fence_consistent",
+            ),
         ]
 
 
