@@ -4,7 +4,7 @@
 **Document ID:** SRUG-D1-R14-CMTR-001  
 **Revision:** 14.0 — consolidated correction addendum to the complete Revision 13 baseline  
 **Date:** 2026-12-22  
-**Status:** OWNER-APPROVED FOR IMPLEMENTATION BASELINE BY EXPLICIT OWNER DIRECTION ON 2026-12-22.
+**Status:** CONSOLIDATED CANDIDATE — NOT APPROVED. The owner approved the six correction areas for the R14 correction/evidence-closure work; that approval did not approve this complete consolidated addendum.
 
 ## 1. Controlling document set and source limitations
 
@@ -12,7 +12,7 @@ This addendum is read together with the complete SafeRoad UG Deliverable 1 — C
 
 The original Deliverable 1 Version 1.1 source remains unavailable. Revision 14 does not claim to reproduce or verify that missing source. The Revision 13 baseline and this addendum form the available controlled specification package.
 
-The owner's 2026-12-22 instruction approves the outstanding SafeRoad UG proposals and authorises completion of in-scope work. It does not represent independent external review, legal approval, institutional approval, or executed database-test evidence.
+The owner's direction authorises completion of the R14 correction and evidence-closure work for the six approved correction areas. It does not approve this complete consolidated candidate, approve Revision 13 or recover the missing Version 1.1 source. It does not represent independent external review, legal approval, institutional approval, or executed database-test evidence.
 
 ## 2. R14-01 — Canonical audit-hash byte framing
 
