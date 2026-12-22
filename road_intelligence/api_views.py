@@ -2,6 +2,8 @@ import hashlib
 import json
 import math
 import uuid
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 from datetime import timedelta, timezone as datetime_timezone
 from decimal import Decimal, InvalidOperation
 
@@ -409,6 +411,91 @@ def _create_report(request):
     if isinstance(response_body, str):
         response_body = json.loads(response_body)
     return Response(response_body, status=201)
+
+
+
+class MayaChatView(APIView):
+    """Authenticated, rate-limited server-side gateway to the MAYA service."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if not settings.MAYA_BACKEND_URL:
+            return Response({"detail": "MAYA is not configured for this environment."}, status=503)
+
+        data = request.data
+        if not isinstance(data, dict) or set(data) - {"message", "history"}:
+            return Response({"detail": "Only message and history are accepted."}, status=400)
+        message = data.get("message")
+        history = data.get("history", [])
+        if not isinstance(message, str) or not message.strip() or len(message) > 4000:
+            return Response({"detail": "message must contain 1–4000 characters."}, status=400)
+        if not isinstance(history, list) or len(history) > 10:
+            return Response({"detail": "history must contain no more than 10 messages."}, status=400)
+
+        safe_history = []
+        total_chars = len(message)
+        for item in history:
+            if (
+                not isinstance(item, dict)
+                or set(item) != {"role", "content"}
+                or item.get("role") not in {"user", "assistant"}
+                or not isinstance(item.get("content"), str)
+                or not item["content"].strip()
+                or len(item["content"]) > 2000
+            ):
+                return Response({"detail": "Each history item must contain a valid role and text content."}, status=400)
+            total_chars += len(item["content"])
+            safe_history.append({"role": item["role"], "content": item["content"]})
+        if total_chars > 12000:
+            return Response({"detail": "Conversation context is too large."}, status=400)
+
+        rate_key = f"saferoad:maya:user:{request.user.pk}"
+        if not cache.add(rate_key, 1, timeout=300):
+            try:
+                count = cache.incr(rate_key)
+            except ValueError:
+                cache.add(rate_key, 1, timeout=300)
+                count = 1
+            if count > 30:
+                response = Response({"detail": "MAYA usage limit reached. Try again later."}, status=429)
+                response["Retry-After"] = "300"
+                return response
+
+        payload = json.dumps({
+            "app": "saferoad",
+            "message": message.strip(),
+            "history": safe_history,
+        }).encode("utf-8")
+        headers = {"Content-Type": "application/json"}
+        if settings.MAYA_SERVICE_TOKEN:
+            headers["Authorization"] = f"Bearer {settings.MAYA_SERVICE_TOKEN}"
+        outbound = Request(
+            f"{settings.MAYA_BACKEND_URL.rstrip('/')}/chat",
+            data=payload,
+            headers=headers,
+            method="POST",
+        )
+        try:
+            with urlopen(outbound, timeout=25) as upstream:
+                result = json.loads(upstream.read().decode("utf-8"))
+        except HTTPError:
+            return Response({"detail": "MAYA service rejected the request."}, status=502)
+        except (URLError, TimeoutError, OSError, ValueError, UnicodeDecodeError):
+            return Response({"detail": "MAYA service is temporarily unavailable."}, status=502)
+
+        if not isinstance(result, dict) or not isinstance(result.get("reply"), str):
+            return Response({"detail": "MAYA returned an invalid response."}, status=502)
+        source = result.get("source")
+        if source not in {"deterministic", "ai", "offline"}:
+            source = "unknown"
+        response = Response({
+            "reply": result["reply"][:6000],
+            "source": source,
+            "version": str(result.get("version", ""))[:32],
+        })
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 class ReportListView(APIView):
