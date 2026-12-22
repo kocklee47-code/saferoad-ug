@@ -1,7 +1,7 @@
 # SafeRoad UG — API Contract (Current Implemented Surface)
 
 **Version:** v1  
-**Status:** Authenticated read-only report API; not a complete product API.
+**Status:** Authenticated API with report read/create and an optional server-side MAYA gateway; not a complete product API.
 
 All endpoints are served under `/api/v1/`. JSON is used for request and response bodies.
 
@@ -29,19 +29,19 @@ Request:
 {"identifier":"user@example.invalid","password":"<password>"}
 ```
 
-The identifier may be an email address or phone number. The response contains only the user ID and basic profile fields. Invalid credentials use a generic response. Login is rate-limited by IP, account identifier and IP/identifier pair through Redis.
+The identifier may be an email address or phone number. The response contains user ID, basic profile fields and the user's primary organisation ID. Invalid credentials use a generic response. Login is rate-limited by IP, account identifier and IP/identifier pair through Redis. The session's CSRF token is rotated at login; clients must fetch a fresh token after successful login.
 
 ### Current identity
 
 `GET /api/v1/auth/me/`
 
-Requires an authenticated session. Returns ID, full name, email and phone.
+Requires an authenticated session. Returns ID, full name, email, phone and primary organisation ID.
 
 ### Logout
 
 `POST /api/v1/auth/logout/`
 
-Requires an authenticated session and CSRF token. Revokes the current transaction-local database actor session and flushes the Django session.
+Requires an authenticated session and fresh CSRF token. Revokes the current database actor session and flushes the Django session.
 
 ## Incident reports
 
@@ -70,19 +70,51 @@ The response includes `total`, `limit`, `offset` and `results`. The database app
 
 Returns a visible report. A report outside the actor's authorised scope is not disclosed and returns 404.
 
-### Report representation
+### Create a report
 
-The read API currently returns report ID, event/report timestamps, severity, data class, casualty assessment status, verification status, organisation ID, GeoJSON point, location accuracy/source, road name, version and timestamps. It deliberately omits reporter contact data and sensitive evidence metadata.
+`POST /api/v1/reports/`
+
+Requires an authenticated session, the organisation's `report.create` capability, a CSRF token and a unique `Idempotency-Key` header.
+
+Accepted request fields:
+
+| Field | Requirement |
+|---|---|
+| `organisation_id` | Required UUID |
+| `occurred_at` | Required ISO-8601 timestamp with timezone; future times beyond the configured tolerance are rejected |
+| `severity` | Required: `fatal`, `serious`, `slight` or `damage` |
+| `location` | Optional GeoJSON Point with WGS84 coordinates in longitude, latitude order |
+| `location_accuracy_m` | Optional non-negative accuracy; requires a point |
+| `location_source` | Required when a point is supplied |
+| `road_name` | Optional text, maximum 255 characters |
+| `casualty_assessment_status` | Optional controlled state; defaults to `not_assessed` |
+
+Client-supplied `data_class`, verification state, reporter identity and other unsupported fields are rejected. The server assigns test/simulated classification. New reports remain unverified. The database controlled-write procedure persists the report, initial version, original location, audit log, outbox event and completed idempotency response atomically. A same-key/same-payload retry replays the stored response; reuse with a different payload returns 409.
+
+## MAYA assistant
+
+### Chat
+
+`POST /api/v1/maya/chat/`
+
+Requires an authenticated session and CSRF token. The gateway accepts only `message` and optional `history`; it applies per-user rate limiting, message/history bounds and no-store response caching.
+
+The gateway sends only the conversation text and short history to the configured MAYA backend. It does not forward report records, evidence, user IDs or organisation IDs. The browser never receives the MAYA provider key or service token.
+
+Configure server-side `MAYA_BACKEND_URL` and `MAYA_SERVICE_TOKEN` to enable the service. The MAYA service itself must have the matching token. Full generative responses additionally require a provider key configured on the MAYA service. If the service is not configured, the endpoint returns 503.
+
+MAYA is an explanatory assistant only. It cannot access SafeRoad records, verify reports, determine fault, make enforcement decisions or represent SafeRoad data as official. Users must not enter identifying or sensitive crash information in chat.
 
 ## Access-control behaviour
 
 - The API uses Django session authentication and PostgreSQL RLS.
 - The middleware validates the server-side session hash before setting transaction-local actor context.
 - Organisation-scoped report reads require the `report.read` capability.
+- Report creation requires the `report.create` capability.
 - Unassigned report reads require the global `report.read_unassigned` capability.
 - The application role has no direct domain-table DML privileges.
 - Unauthenticated protected requests return 403 under DRF SessionAuthentication.
 
 ## Not yet exposed
 
-There is currently no report-create/update endpoint, verification/rejection endpoint, evidence upload, import/rollback API, black-spot API, analytics/export API, anonymous public intake endpoint or offline-sync API. Do not infer these capabilities from the database schema or project specifications.
+There is no independent verification/rejection endpoint, evidence upload, import/rollback API, black-spot API, analytics/export API, anonymous public intake endpoint or offline-sync API. Do not infer these capabilities from the database schema or project specifications.

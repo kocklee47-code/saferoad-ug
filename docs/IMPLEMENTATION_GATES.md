@@ -5,24 +5,21 @@
 | G0 — Scope and ownership | Phase 1 scope, exclusions, owner and constraints | **RECORDED** |
 | G1 — D1 specification | R14 baseline and approved corrections, exact revision recorded | **OWNER-APPROVED FOR IMPLEMENTATION**; original V1.1 source recovery and independent review remain outstanding |
 | G2 — D2–D10 specifications | API, workflows, roles, security, QA, infrastructure, governance and business specifications | **OWNER-APPROVED CONSOLIDATIONS COMMITTED**; open legal/domain decisions remain gated |
-| G3 — Development environment | Supported reproducible environment with DB/dependency setup | **CONFIGURED; CODESPACE LAUNCH REQUIRED** |
-| G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — domain schema, forced RLS, capability checks, session auth, CSRF/rate limiting and read-only report APIs implemented |
-| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests | **PARTIAL** — 38 tests passed; write workflows, audit/outbox transactionality and full product journeys remain untested/unimplemented |
-| G6 — Runtime and device verification | Browser/PWA and supported-device tests | **NOT STARTED** |
+| G3 — Development environment | Supported reproducible environment with DB/dependency setup | **CONFIGURED; CODESPACE LAUNCH AND RUNTIME CHECK REQUIRED** |
+| G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — domain schema, forced RLS, capability checks, session auth, report create/read APIs, idempotency and transactional audit/outbox path implemented |
+| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests | **PARTIAL** — 48 tests passed in run 50933171130; expanded 53-test suite including MAYA gateway and web-shell tests is in the latest CI run |
+| G6 — Runtime and device verification | Browser/PWA and supported-device tests | **NOT QUALIFIED** — web shell exists; browser/device testing not performed |
 | G7 — Security and operational readiness | Independent review, backup/restore, monitoring, incident response and secrets controls | **NOT STARTED** |
 | G8 — Pilot authorisation | Lawful basis, data governance and written institutional permissions | **NOT AUTHORISED** |
 | G9 — Production release | Release qualification, operations, support, monitoring and rollback | **NOT READY** |
 
-## Verification evidence
+## Verified engineering evidence
 
-- GitHub Actions run: **50928652589**
-- Source commit: `7b72aa202343bc23c235547df17d41f9b34629af`
-- PostgreSQL 16 / PostGIS 3.4 and Redis services
-- **38 tests passed**
-- Django system checks passed
-- Migrations 0001–0005 applied
-- `makemigrations --check --dry-run` reported no changes
-- CI created and authenticated the least-privilege runtime database role and verified `SET ROLE saferoad_app`.
+- GitHub Actions run **50933171130** passed **48 tests** on PostgreSQL 16 / PostGIS 3.4 with Redis.
+- That run applied migrations 0001–0009, passed Django system checks and confirmed no migration drift.
+- It included report-create, audit/outbox pairing, idempotency replay/conflict and commit-time lease/fencing tests.
+- MAYA backend run **51191407464** passed Python compilation and **4 SafeRoad profile tests**.
+- The expanded SafeRoad test suite includes 5 additional gateway/web-shell tests. Its current CI result must be read from the latest GitHub Actions run before being declared passed.
 
 ## Gate rules
 
@@ -37,4 +34,4 @@
 
 ## Current release statement
 
-SafeRoad UG is not a production release. The backend foundation, schema, forced RLS, capability-based access, session authentication, Redis login throttling and read-only report APIs are implemented and CI-tested. Report submission, verification, audit/outbox write integrity, offline PWA, evidence, imports, analytics, frontend, runtime/device qualification and operational deployment controls remain incomplete.
+SafeRoad UG is not a production release. Backend foundations and a first authenticated web workspace are in source. The platform still lacks verification, offline synchronisation, evidence, imports, GIS/black-spot analytics, complete dashboards/exports, operational deployment controls, runtime/device qualification, legal governance and independent security review.

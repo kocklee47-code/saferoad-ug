@@ -50,6 +50,9 @@ The example administrator password is development-only. Never reuse it outside a
 - `POST /api/v1/auth/logout/` — revoke the current database actor context and end the session.
 - `GET /api/v1/reports/` — organisation/capability-scoped, read-only report list.
 - `GET /api/v1/reports/{id}/` — organisation/capability-scoped report detail.
+- `POST /api/v1/reports/` — authenticated, idempotent test/simulated report creation with paired audit/outbox writes.
+- `POST /api/v1/maya/chat/` — authenticated, rate-limited server-side MAYA chat gateway.
+- `GET /` — initial responsive SafeRoad web workspace.
 - `POST /api/v1/maya/chat/` — authenticated, rate-limited server-side MAYA gateway; accepts chat text only.
 
 Set `MAYA_BACKEND_URL` and `MAYA_SERVICE_TOKEN` in the server environment to enable the embedded MAYA assistant. Never place either secret in browser code. The gateway forwards only chat text and short conversation history; it does not forward report records, evidence, account IDs or organisation IDs. Do not enter identifying or sensitive crash information in MAYA chat. The assistant cannot verify incidents or make enforcement decisions.
