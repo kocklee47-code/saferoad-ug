@@ -22,7 +22,7 @@ SafeRoad UG is a privately operated road-safety intelligence platform concept fo
 - A responsive Django-served web shell provides sign-in, organisation-scoped report listing, test report submission and an embedded MAYA chat panel.
 - SafeRoad's authenticated, rate-limited MAYA gateway forwards only chat text and short history; it does not forward report records, evidence, user IDs or organisation IDs.
 - The separate private MAYA backend has a SafeRoad-specific assistant profile. Its Python compile and 4 profile tests passed in GitHub Actions run **51191407464**. Draft PR #1 remains unmerged and undeployed.
-- The latest complete SafeRoad CI run before the new web/MAYA tests, run **50933171130**, passed **48 tests**. The expanded 53-test suite is being re-run on the current branch; the latest run is recorded in GitHub Actions.
+- SafeRoad GitHub Actions run **51191903234** passed **53/53 tests** on source commit `dbfb4f168d440a32a3ffe79fb970d2fab086ee8c`, using PostgreSQL 16 / PostGIS 3.4 and Redis. Migrations 0001–0009, Django system checks and migration-drift checks passed.
 
 ## Implemented versus outstanding
 
@@ -32,7 +32,7 @@ SafeRoad UG is a privately operated road-safety intelligence platform concept fo
 | Forced RLS and capability-scoped reads | Implemented and CI-tested |
 | Authentication, CSRF, login throttling and trusted DB actor context | Implemented and CI-tested |
 | Report list/detail API | Implemented and CI-tested |
-| Report create, idempotency, immutable initial version/location and paired audit/outbox write | Implemented; latest expanded CI run pending |
+| Report create, idempotency, immutable initial version/location and paired audit/outbox write | Implemented and CI-tested in run 51191903234 |
 | Initial browser workspace and MAYA chat panel | Implemented in source; browser/device runtime test pending |
 | SafeRoad MAYA server-side gateway | Implemented in source; upstream service PR and environment configuration pending |
 | Independent verification/rejection workflow | Not implemented |

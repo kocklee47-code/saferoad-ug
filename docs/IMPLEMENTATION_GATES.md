@@ -7,7 +7,7 @@
 | G2 — D2–D10 specifications | API, workflows, roles, security, QA, infrastructure, governance and business specifications | **OWNER-APPROVED CONSOLIDATIONS COMMITTED**; open legal/domain decisions remain gated |
 | G3 — Development environment | Supported reproducible environment with DB/dependency setup | **CONFIGURED; CODESPACE LAUNCH AND RUNTIME CHECK REQUIRED** |
 | G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — domain schema, forced RLS, capability checks, session auth, report create/read APIs, idempotency and transactional audit/outbox path implemented |
-| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests | **PARTIAL** — 48 tests passed in run 50933171130; expanded 53-test suite including MAYA gateway and web-shell tests is in the latest CI run |
+| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests | **PARTIAL** — 53 tests passed in run 51191903234, including MAYA gateway and web-shell tests; broader product workflows and release testing remain outstanding |
 | G6 — Runtime and device verification | Browser/PWA and supported-device tests | **NOT QUALIFIED** — web shell exists; browser/device testing not performed |
 | G7 — Security and operational readiness | Independent review, backup/restore, monitoring, incident response and secrets controls | **NOT STARTED** |
 | G8 — Pilot authorisation | Lawful basis, data governance and written institutional permissions | **NOT AUTHORISED** |
@@ -15,11 +15,10 @@
 
 ## Verified engineering evidence
 
-- GitHub Actions run **50933171130** passed **48 tests** on PostgreSQL 16 / PostGIS 3.4 with Redis.
-- That run applied migrations 0001–0009, passed Django system checks and confirmed no migration drift.
-- It included report-create, audit/outbox pairing, idempotency replay/conflict and commit-time lease/fencing tests.
+- GitHub Actions run **51191903234** passed **53 tests** on PostgreSQL 16 / PostGIS 3.4 with Redis, on source commit `dbfb4f168d440a32a3ffe79fb970d2fab086ee8c`.
+- The run applied migrations 0001–0009, passed Django system checks and confirmed no migration drift.
+- Tests include report-create, audit/outbox pairing, idempotency replay/conflict, commit-time lease/fencing, MAYA gateway authentication/proxy/validation and web-shell rendering.
 - MAYA backend run **51191407464** passed Python compilation and **4 SafeRoad profile tests**.
-- The expanded SafeRoad test suite includes 5 additional gateway/web-shell tests. Its current CI result must be read from the latest GitHub Actions run before being declared passed.
 
 ## Gate rules
 

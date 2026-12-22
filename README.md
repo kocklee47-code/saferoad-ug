@@ -24,8 +24,7 @@ Camera AI, driver monitoring, fines/payments, mandatory native Android delivery,
 
 ## Verification
 
-- SafeRoad CI run **50933171130** passed **48 tests** on PostgreSQL 16 / PostGIS 3.4 with Redis, including migrations, Django checks and migration-drift checks.
-- The expanded SafeRoad suite now contains **53 tests**. The latest CI run is being used to verify the new MAYA gateway and web-shell tests.
+- SafeRoad CI run **51191903234** passed **53/53 tests** on PostgreSQL 16 / PostGIS 3.4 with Redis, including migrations, Django checks and migration-drift checks.
 - MAYA backend CI run **51191407464** passed Python compilation and **4 SafeRoad profile tests**.
 
 ## Not yet complete
