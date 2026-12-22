@@ -1,7 +1,7 @@
 # SafeRoad UG — Specification Register
 
 **Phase 1:** Module 1 — Road Intelligence  
-**Status:** D1–D10 owner-approved scope carried into implementation consolidations. Legal, domain and institutional open decisions remain gated.
+**Status:** D1 R14 correction work is in progress; only the six correction areas were approved for that work. The consolidated R14 master candidate is not approved. D2–D10 working consolidations remain gated pending D1 approval. Legal, domain and institutional open decisions remain gated.
 
 | Deliverable | Specification | Primary purpose |
 |---|---|---|
@@ -18,7 +18,7 @@
 
 ## Consolidation note
 
-The D2–D10 documents are implementation consolidations of the previously owner-approved deliverable scopes and decisions. They are not claimed to be verbatim recovery of every earlier chat draft. Where the exact earlier artifact was not available, the consolidation preserves known decisions and explicitly retains unresolved legal, domain and institutional matters rather than inventing answers.
+The D2–D10 documents are working consolidations, not approved final specifications. They are not claimed to be verbatim recovery of every earlier chat draft. They remain gated pending D1 approval. Where the exact earlier artifact was not available, the consolidation preserves traceable known decisions and explicitly retains unresolved legal, domain and institutional matters rather than inventing answers.
 
 ## Implementation sequence
 
@@ -32,4 +32,4 @@ The D2–D10 documents are implementation consolidations of the previously owner
 8. Implement maps, analytics and black-spot calculations.
 9. Complete security, QA, operations and pilot-readiness gates.
 
-A specification being owner-approved does not mean its software has been implemented or tested. Track every feature separately as specified, implemented, statically checked, runtime-tested, device-tested and release-qualified.
+A working specification consolidation is not owner approval; specification approval also does not mean its software has been implemented or tested. Track every feature separately as specified, implemented, statically checked, runtime-tested, device-tested and release-qualified.
