@@ -343,6 +343,7 @@ class MayaGatewayTests(TestCase):
         self.assertNotIn("user_id", payload)
         self.assertNotIn("organisation_id", payload)
 
+    @override_settings(MAYA_BACKEND_URL="https://maya.example.invalid")
     def test_maya_gateway_rejects_oversized_history(self):
         self.login()
         response = self.post_maya(
