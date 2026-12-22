@@ -83,7 +83,7 @@
       <form id="chatForm" class="chatform"><input id="chatInput" maxlength="4000" placeholder="Ask MAYA…" autocomplete="off" required><button class="primary" type="submit">Send</button></form>
       <div id="chatError" class="error" style="padding:0 12px 8px"></div>
     </div>
-    <button id="mayaToggle" class="maya-toggle">Ask MAYA</button>
+    <button id="mayaToggle" class="maya-toggle hidden">Ask MAYA</button>
   </aside>
 <script>
 (() => {
@@ -111,6 +111,7 @@
     $("login").classList.add("hidden");
     $("workspace").classList.remove("hidden");
     $("welcome").textContent = "Signed in as " + (user.full_name || user.email);
+    $("mayaToggle").classList.remove("hidden");
     loadReports();
   }
   async function loadReports() {
@@ -136,15 +137,16 @@
       await refreshCsrf();
       const result = await jsonFetch("/api/v1/auth/login/", {method:"POST",body:JSON.stringify({identifier:$("identifier").value,password:$("password").value})});
       $("password").value = "";
+      await refreshCsrf();
       showWorkspace(result.user);
     } catch (error) { showError("loginError", error.message); }
   });
   $("logout").addEventListener("click", async () => {
-    try { await jsonFetch("/api/v1/auth/logout/", {method:"POST",body:"{}"}); }
+    try { await refreshCsrf(); await jsonFetch("/api/v1/auth/logout/", {method:"POST",body:"{}"}); }
     catch (_) {}
     currentUser = null; history = [];
     $("workspace").classList.add("hidden"); $("login").classList.remove("hidden");
-    $("chatPanel").classList.add("hidden");
+    $("chatPanel").classList.add("hidden"); $("mayaToggle").classList.add("hidden");
   });
   $("refresh").addEventListener("click", loadReports);
   $("locate").addEventListener("click", () => {
