@@ -6,7 +6,7 @@
   "workspaceFolder": "/workspaces/saferoad-ug",
   "shutdownAction": "stopCompose",
   "remoteUser": "appuser",
-  "forwardPorts": [8000, 5432],
+  "forwardPorts": [8000],
   "portsAttributes": {
     "8000": {"label": "SafeRoad API", "onAutoForward": "notify"},
     "5432": {"label": "PostgreSQL / PostGIS", "onAutoForward": "silent"}
