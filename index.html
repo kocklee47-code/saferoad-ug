@@ -122,6 +122,36 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
  .maya-widget-compose{width:calc(100% - 20px)!important;margin-bottom:7px}
 }
 
+
+/* MAYA brand system — shared by the launcher, workspace, controls and chat */
+:root{--maya-red:#d9272e;--maya-red-deep:#b91f28;--maya-blue:#1769c2;--maya-blue-deep:#1456a0;--maya-blue-soft:#eaf2ff;--maya-red-soft:#fff0f1;--maya-ink:#202b3a;--maya-muted:#758195;--maya-line:#e2e8f0;--maya-surface:#ffffff;--maya-surface-soft:#f5f7fb}
+.maya-fab{background:var(--maya-blue)!important;color:#fff!important}
+.maya-fab-avatar,.maya-widget-avatar,.maya-welcome-mark,.maya-shell-logo .maya-widget-avatar{background:var(--maya-red)!important;color:#fff!important}
+.maya-section-label{font-size:10px;letter-spacing:1.25px;text-transform:uppercase;color:#8792a3;font-weight:850;padding:0 10px;margin:2px 0 -8px}
+.maya-app-nav button,.maya-recent-list button{color:#526174!important;border-radius:9px!important}
+.maya-app-nav button.active,.maya-app-nav button:hover,.maya-recent-list button.active{background:var(--maya-blue-soft)!important;color:var(--maya-blue-deep)!important}
+.maya-new-chat{border-color:#f0c6c9!important;background:#fff!important;color:var(--maya-ink)!important}
+.maya-new-chat span{color:var(--maya-red)!important}
+.maya-recent-label{color:var(--maya-red-deep)!important}
+.maya-app-brand b{color:var(--maya-ink)!important}
+.maya-welcome-mark{box-shadow:0 7px 20px #d9272e25}
+.maya-start-grid button{border-color:var(--maya-line)!important;background:var(--maya-surface)!important;color:var(--maya-ink)!important}
+.maya-start-grid button:hover{border-color:#9bbcf0!important;background:#f8fbff!important}
+.maya-quick-questions button{border-color:#cddcf3!important;background:var(--maya-blue-soft)!important;color:var(--maya-blue-deep)!important}
+.maya-quick-questions button:hover{border-color:var(--maya-red)!important;background:var(--maya-red-soft)!important;color:var(--maya-red-deep)!important}
+.maya-widget-compose{border-color:#cfdcf0!important;background:var(--maya-surface)!important}
+.maya-widget-compose textarea{color:var(--maya-ink)!important}
+.maya-widget-compose button{background:var(--maya-blue)!important;color:#fff!important}
+.maya-widget-compose button:hover{background:var(--maya-blue-deep)!important}
+.maya-message{border:1px solid transparent}
+.maya-assistant{background:#f3f6fb!important;border-color:#e2e9f4!important;color:var(--maya-ink)!important}
+.maya-user{background:var(--maya-blue-soft)!important;border-color:#d5e4fb!important;color:#173d70!important}
+.maya-typing i{background:var(--maya-red)!important}
+.maya-shell-head{border-bottom-color:var(--maya-line)!important}
+.maya-shell-head>button:hover{background:var(--maya-blue-soft)!important;color:var(--maya-blue-deep)!important}
+.maya-sidebar-foot{color:#78869a!important;border-top-color:var(--maya-line)!important}
+.maya-recent-empty{padding:9px 10px;color:#8a95a5;font-size:11px;line-height:1.5}
+
 </style>
 <script src="maya-config.js"></script>
 </head>
@@ -234,6 +264,7 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
   <aside class="maya-app-sidebar">
     
     <button class="maya-new-chat" id="mayaNewChat" type="button"><span>＋</span> New chat</button>
+    <div class="maya-section-label">WORKSPACE</div>
     <nav class="maya-app-nav" aria-label="MAYA workspace">
       <button class="active" type="button" data-maya-view="chats">▤ <span>Chats</span></button>
       <button type="button" data-maya-view="projects">▦ <span>Projects</span></button>
@@ -381,7 +412,16 @@ render();$('#when').value=new Date().toISOString().slice(0,10);
   document.querySelectorAll('[data-maya-view]').forEach(b=>b.addEventListener('click',()=>showMayaView(b.dataset.mayaView)));
   document.querySelectorAll('[data-maya-prompt]').forEach(b=>b.addEventListener('click',()=>{if(!currentChat)newChat(false);showMayaView('chats');sendMaya(b.dataset.mayaPrompt)}));
   recentList?.addEventListener('click',e=>{const b=e.target.closest('[data-chat-id]');if(!b)return;currentChat=chats.find(c=>c.id===b.dataset.chatId)||currentChat;showMayaView('chats')});
-  if(!currentChat)newChat(false);showMayaView('chats');
+  // Illustrative recent-chat entries requested for the first-run workspace preview.
+  // They are explicitly sample conversations, not recovered user history.
+  if(!chats.length){
+    chats.push(
+      {id:makeId(),title:'Business planning',createdAt:Date.now()-3000,messages:[{role:'user',content:'Help me organise a business idea into a practical plan.'},{role:'assistant',content:'Absolutely. We can shape the idea, define the audience, map the offer, estimate costs and set realistic next steps. Share the business idea and I’ll help structure it.'}]},
+      {id:makeId(),title:'Website development',createdAt:Date.now()-2000,messages:[{role:'user',content:'What should I consider when developing a website?'},{role:'assistant',content:'Start with the audience and purpose, then plan the pages, content, mobile layout, accessibility, performance, security and hosting. We can turn those into a clear build checklist.'}]},
+      {id:makeId(),title:'Research notes',createdAt:Date.now()-1000,messages:[{role:'user',content:'Help me organise research notes.'},{role:'assistant',content:'A useful structure is: research question, key findings, supporting sources, evidence gaps, conclusions and next actions. Keep facts separate from assumptions and cite sources as you go.'}]}
+    );
+  }
+  currentChat=null;renderRecent();showMayaView('chats');
   function openMaya(){panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>input.focus(),100);bindVisualViewport()}
   function closeMaya(){panel.classList.remove('open','keyboard-open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';input.blur();unbindVisualViewport();fab.focus()}
   fab?.addEventListener('click',openMaya);close?.addEventListener('click',closeMaya);
