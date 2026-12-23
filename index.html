@@ -89,7 +89,7 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
 .maya-shell-head{height:60px;flex:0 0 60px;display:flex;align-items:center;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid #e7eaf0;z-index:4}
 .maya-shell-head>button{width:40px;height:40px;border:0;border-radius:11px;background:transparent;color:#26313e;font-size:23px;display:grid;place-items:center}
 .maya-shell-head>button:hover{background:#f0f3f8}
-.maya-shell-logo{display:flex;align-items:center;justify-content:center}
+.maya-shell-logo{display:flex;align-items:center;gap:10px;margin-right:auto;margin-left:12px}.maya-shell-logo-copy b{display:block;color:var(--maya-ink,#202b3a);font-size:15px;letter-spacing:.35px}.maya-shell-logo-copy small{display:block;color:var(--maya-muted,#758195);font-size:9px;font-weight:800;letter-spacing:1px}
 .maya-shell-logo .maya-widget-avatar{width:34px;height:34px;font-size:19px;background:#d9272e;color:#fff}
 .maya-shell-head #mayaClose{margin-left:auto;font-size:29px}
 .maya-shell-body{display:flex;flex:1;min-height:0;position:relative;overflow:hidden}
@@ -259,10 +259,11 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
 <nav class="mobile-bottom-nav" aria-label="Quick navigation"><button data-bottom-page="overview">⌂<small>Home</small></button><button data-bottom-page="map">⌖<small>Map</small></button><button data-bottom-page="reports">＋<small>Report</small></button><button data-bottom-page="navigation">⇢<small>Routes</small></button><button id="bottomMenuBtn">☰<small>Menu</small></button></nav>
 <button class="maya-fab" id="mayaFab" type="button" aria-label="Open MAYA assistant"><span class="maya-fab-avatar">M</span><span class="maya-fab-label">MAYA</span></button>
 <section class="maya-overlay" id="mayaOverlay" aria-label="MAYA Web experience" aria-hidden="true">
-  <header class="maya-shell-head"><button type="button" id="mayaMenuToggle" aria-label="Open MAYA controls" aria-expanded="false">☰</button><div class="maya-shell-logo"><span class="maya-widget-avatar">M</span></div><button type="button" id="mayaClose" aria-label="Close MAYA">×</button></header>
+  <header class="maya-shell-head"><button type="button" id="mayaMenuToggle" aria-label="Open MAYA controls" aria-expanded="false">☰</button><div class="maya-shell-logo"><span class="maya-widget-avatar">M</span><span class="maya-shell-logo-copy"><b>MAYA</b><small>INTELLIGENT ASSISTANT</small></span></div><button type="button" id="mayaClose" aria-label="Close MAYA">×</button></header>
   <div class="maya-shell-body">
   <aside class="maya-app-sidebar">
-    
+    <div class="maya-app-brand"><span class="maya-widget-avatar">M</span><span class="maya-app-brand-copy"><b>MAYA</b></span></div>
+    <div class="maya-section-label">WORKSPACE</div>
     <button class="maya-new-chat" id="mayaNewChat" type="button"><span>＋</span> New chat</button>
     <div class="maya-section-label">WORKSPACE</div>
     <nav class="maya-app-nav" aria-label="MAYA workspace">
@@ -418,7 +419,7 @@ render();$('#when').value=new Date().toISOString().slice(0,10);
     chats.push(
       {id:makeId(),title:'Business planning',createdAt:Date.now()-3000,messages:[{role:'user',content:'Help me organise a business idea into a practical plan.'},{role:'assistant',content:'Absolutely. We can shape the idea, define the audience, map the offer, estimate costs and set realistic next steps. Share the business idea and I’ll help structure it.'}]},
       {id:makeId(),title:'Website development',createdAt:Date.now()-2000,messages:[{role:'user',content:'What should I consider when developing a website?'},{role:'assistant',content:'Start with the audience and purpose, then plan the pages, content, mobile layout, accessibility, performance, security and hosting. We can turn those into a clear build checklist.'}]},
-      {id:makeId(),title:'Research notes',createdAt:Date.now()-1000,messages:[{role:'user',content:'Help me organise research notes.'},{role:'assistant',content:'A useful structure is: research question, key findings, supporting sources, evidence gaps, conclusions and next actions. Keep facts separate from assumptions and cite sources as you go.'}]}
+      {id:makeId(),title:'Research notes',createdAt:Date.now()-1000,messages:[{role:'user',content:'Help me organise research notes.'},{role:'assistant',content:'A useful structure is: research question, key findings, supporting sources, evidence gaps, conclusions and next actions. Keep facts separate from assumptions and cite sources as you go.'}]},{id:makeId(),title:'Web MAYA',createdAt:Date.now(),messages:[{role:'user',content:'What is Web MAYA?'},{role:'assistant',content:'Web MAYA is the integrated MAYA assistant experience inside this website.'}]}
     );
   }
   currentChat=null;renderRecent();showMayaView('chats');
