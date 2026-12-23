@@ -15,7 +15,11 @@ The web-first release provides a browser-accessible interface for demonstrating:
 - illustrative verification queue;
 - schematic risk-map presentation;
 - sample analytics with interpretation guardrails;
-- Web MAYA rule-based assistant preview;\n- navigation and places concept preview;\n- predictive risk model-readiness preview;\n- emergency responder-network workflow preview;\n- fleet and institutional-services concept preview.
+- Web MAYA rule-based assistant preview;
+- navigation and places concept preview;
+- predictive risk model-readiness preview;
+- emergency responder-network workflow preview;
+- fleet and institutional-services concept preview.
 
 ## Current implementation boundary
 
@@ -23,7 +27,11 @@ The current `index.html` is a static, dependency-free front-end demonstrator. It
 
 Web MAYA is currently a transparent rule-based guidance preview. It is **not** connected to a generative model, external API, private records, or user accounts. Do not describe it as live AI until a secured model service is implemented and tested.
 
-## Expanded product direction\n\nThe product direction now includes a Uganda-first mapping and navigation platform, predictive road-risk intelligence, offline-first operation, consent-based emergency coordination, fleet/insurer services and a permissioned MAYA copilot. The full capability map, safety gates, data domains and phased roadmap are maintained in [National Mobility Product Blueprint](NATIONAL-MOBILITY-PRODUCT-BLUEPRINT.md). These are target capabilities, not claims of current implementation.\n\n## Target production architecture
+## Expanded product direction
+
+The product direction now includes a Uganda-first mapping and navigation platform, predictive road-risk intelligence, offline-first operation, consent-based emergency coordination, fleet/insurer services and a permissioned MAYA copilot. The full capability map, safety gates, data domains and phased roadmap are maintained in [National Mobility Product Blueprint](NATIONAL-MOBILITY-PRODUCT-BLUEPRINT.md). These are target capabilities, not claims of current implementation.
+
+## Target production architecture
 
 - **Web client:** React + TypeScript + MapLibre when the production mapping layer is introduced.
 - **API:** Django 5 + Django REST Framework + GeoDjango.
