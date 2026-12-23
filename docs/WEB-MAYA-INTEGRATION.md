@@ -1,36 +1,30 @@
-# Web MAYA Integration Specification
+# Web MAYA Integration — SafeRoad
 
-## Present state
+## Current interface
+MAYA is a single floating chat bubble mounted outside the page sections and therefore available on every page. There is no MAYA link in the hamburger navigation. The original in-page rule-based panel is retained as a hidden compatibility fallback; it is not a separate user destination.
 
-The Web MAYA panel in `index.html` is a predefined, rule-based guide. It is intentionally labelled **RULE-BASED PREVIEW** and discloses that it is not connected to a generative AI model. This is a functional UI preview, not a live AI integration.
+The global widget includes a red M avatar, full-screen panel, close control, white/blue message bubbles, quick prompts, typing indicator, auto-growing textarea, Enter-to-send, Shift+Enter newline, Escape-to-close and VisualViewport resizing. On narrow screens with the keyboard open, the panel targets approximately 68% of the resized viewport. Actual Android keyboard behaviour still requires device testing.
 
-## Intended role
+## MAYA identity and authority
+MAYA is the shared intelligence layer across Neural Forge projects. SafeRoad MAYA is the SafeRoad-specific integration and must obey SafeRoad's authentication, roles and data boundaries. This web demonstrator has no authenticated accounts, so the AI must not be treated as an operational agent or privileged data interface.
 
-MAYA is a shared AI layer across Neural Forge projects, while SafeRoad UG remains the system of record for its own data, permissions and workflows. MAYA must not become a privileged back door into SafeRoad.
+## AI gateway prepared
+- Worker source: `maya-worker.js`
+- Wrangler configuration: `wrangler.toml`
+- Public endpoint configuration: `maya-config.js` (empty by default; no secret)
+- Model: `@cf/zai-org/glm-4.7-flash`, currently listed in Cloudflare Workers AI docs and available on Free/Paid plans.
+- Current Free allocation: 10,000 Neurons/day. Provider limits/capacity may change; no paid upgrade is authorized.
+- The Worker requires an AI binding and exact `ALLOWED_ORIGIN`. It is not deployed by this commit.
 
-## Required production flow
+## Privacy/security controls
+- Browser sends only up to six recent user/assistant text messages, max 500 characters each.
+- Medical profile and GPS are never added to MAYA request history.
+- Worker rejects extra JSON fields, uses exact origin allowlist, limits requests per IP per isolate, caps output and sets no-store.
+- The in-memory rate limiter is best-effort and not a global production-grade limiter.
+- AI provider processing is disclosed in the chat. Do not enter sensitive data.
+- Emergency intent receives immediate local 999/112 guidance before AI.
+- On provider failure or unconfigured endpoint, predefined SafeRoad answers are used.
+- No autonomous dispatch, verification, medical diagnosis, legal decisions or privileged data access.
 
-1. User authenticates with SafeRoad.
-2. SafeRoad API resolves the user's active organization and role.
-3. User submits a question to the SafeRoad MAYA gateway.
-4. Gateway constructs a minimal context from data the user is already authorized to access.
-5. Model provider receives only approved context; credentials remain server-side.
-6. Any requested action is converted to a typed tool request.
-7. SafeRoad API independently authorizes and validates the action.
-8. Result and audit metadata are returned; sensitive content is minimized.
-
-## Mandatory controls
-
-- No model-side database credentials or direct database access.
-- No authorization decisions delegated to the model.
-- No cross-organization retrieval.
-- No exposure of raw registration identifiers or unnecessary personal data.
-- No autonomous verification, enforcement, fines, payments or punitive decisions.
-- Human confirmation for consequential write actions.
-- Prompt-injection resistance for user-submitted reports and retrieved content.
-- Rate limits, abuse monitoring, retention controls and auditable request IDs.
-- Clear user disclosure when responses are AI-generated and when the system is unavailable.
-
-## MVP scope
-
-Initially MAYA may explain SafeRoad features, guide a user through a report, define verification states, explain data labels and summarize only authorized aggregate information. It must not diagnose fault, determine legal liability, identify individuals, or make enforcement recommendations.
+## Activation steps
+See [workers/README.md](../workers/README.md). Set the exact site origin, deploy the Worker, then set the public Worker URL in `maya-config.js`. Test CORS and fallback before enabling.

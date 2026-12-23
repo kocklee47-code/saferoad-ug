@@ -14,7 +14,7 @@ jobs:
           node-version: 22
       - name: Check inline browser JavaScript syntax
         run: |
-          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const s=[...h.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]).join('\\n');fs.writeFileSync('/tmp/saferoad-inline.js',s)"
+          node -e 'const fs=require("fs");const h=fs.readFileSync("index.html","utf8");const s=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join("\n");fs.writeFileSync("/tmp/saferoad-inline.js",s)'
           node --check /tmp/saferoad-inline.js
       - name: Check Worker and service worker syntax
         run: |

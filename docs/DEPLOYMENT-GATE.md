@@ -1,46 +1,34 @@
 # Deployment Gate and CEO Handover
 
-**Current status: NOT APPROVED FOR PUBLIC OPERATION**
+**Status: DEMONSTRATOR ONLY — NOT APPROVED FOR OPERATIONAL USE**
 
-The web foundation is committed to the development branch only. No production deployment has been performed.
+## Implemented in development branch
+- Existing dashboard, reports, register, verification queue, analytics, navigation/risk/emergency/fleet concepts preserved.
+- Mobile theme and bottom navigation.
+- Regional corridor catalogue and online OpenStreetMap reference map.
+- Simulated risk index, optional weather lookup, GPS report capture, demo verify/reject, protected CSV.
+- 999/112 dialler links and manually sent SMS preparation.
+- PWA app-shell caching.
+- Global floating MAYA widget and prepared Cloudflare Workers AI proxy.
 
-## Safe demonstrator release requirements
+## Evidence still required before a public demonstrator release
+- [ ] Run the GitHub Actions validation workflow and inspect its result.
+- [ ] Test on a real Android phone: keyboard, focus/blur, VisualViewport, GPS denial, dialler/SMS behaviour, offline reload.
+- [ ] Test desktop layout, map loading and every corridor/region filter.
+- [ ] Review all external provider terms, attribution and rate limits.
+- [ ] Validate corridor coordinates and road geometry against OSM; current anchors are approximate.
+- [ ] Confirm no personal/sensitive data entered into public demo.
+- [ ] Owner explicitly authorizes publication.
 
-Before publishing even a public demonstrator:
-- [ ] Review the page on mobile and desktop browsers.
-- [ ] Verify all navigation, sample report, CSV export, filter, queue and MAYA preview interactions.
-- [ ] Verify the new Navigation, Predictive Risk, Emergency Network and Fleet pages retain their non-operational disclosures.
-- [ ] Confirm the route preview does not claim to calculate routes, the risk preview does not emit real risk scores, and the SOS preview does not transmit or dispatch.
-- [ ] Confirm no real personal data or live incident reports are present.
-- [ ] Confirm the public-facing notice clearly says synthetic data and not an official government service.
-- [ ] Review accessibility, keyboard navigation, contrast and error handling.
-- [ ] Confirm repository visibility and intended public exposure.
-- [ ] Obtain the owner's explicit deployment decision.
+## Operational/production blockers
+- No authentication, backend, persistent database, multi-user authorization, audit log, encrypted medical profile storage or secure server-side report pipeline.
+- No official crash/hazard feed or real verified responder network.
+- No route engine, live traffic, turn-by-turn guidance or offline map packages.
+- No trained or validated predictive model.
+- Open-Meteo free API is non-commercial only; a commercial service needs a suitable licence/provider.
+- MAYA Worker is not deployed or configured; in-memory rate limiting is not production-grade.
+- No emergency dispatch, family tracking, fleet/insurance service or payment integration.
+- No legal/privacy/security review or field pilot.
 
-## Production release blockers
-
-These are not optional for real operational reporting:
-- [ ] Authentication and secure session management.
-- [ ] Server-side role and organization authorization on every API operation.
-- [ ] Persistent database with migrations, backups and recovery testing.
-- [ ] Immutable audit events and controlled record corrections.
-- [ ] Server-side validation, rate limiting, abuse controls and security headers.
-- [ ] Privacy notice, data retention schedule, lawful processing review and incident response plan.
-- [ ] Real-data verification policy, evidence handling and reviewer separation.
-- [ ] Geospatial data governance and safeguards against exposing sensitive locations.
-- [ ] MAYA model provider selected, credentials stored only as server-side secrets, prompt/data boundaries defined, and tool actions authorization-checked.
-- [ ] Security testing and operational monitoring.
-- [ ] Deployment, rollback and backup restoration rehearsal.
-
-## Expanded capability gate
-
-The new feature pages are concept previews only. Before any corresponding public service is enabled, complete the relevant mapping-data licensing and quality review, routing validation, offline sync testing, predictive-model validation, responder agreements and drills, medical-data privacy review, fleet contracts and security assessment. See [National Mobility Product Blueprint](NATIONAL-MOBILITY-PRODUCT-BLUEPRINT.md).
-
-## CEO decision point
-
-The owner is asked to decide only after reviewing the demonstrator:
-1. Whether to authorize publication of a **clearly labelled synthetic-data demonstrator**.
-2. Which domain/hosting route to use, subject to free-tier limits and availability.
-3. Whether any real-world pilot partners or data sources are authorized. No partnership is implied by this project.
-
-The owner is not being asked to approve production use. That remains blocked until the production release requirements are met.
+## CEO decision
+This commit does not deploy anything. The owner must separately decide whether to publish a clearly labelled synthetic-data demonstrator. Public publication does not authorize real-world emergency operation or production use.
