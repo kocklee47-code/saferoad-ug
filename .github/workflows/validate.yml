@@ -1,5 +1,6 @@
 name: Validate SafeRoad
 on:
+  workflow_dispatch:
   push:
     branches: [work/foundation-and-readiness]
   pull_request:
