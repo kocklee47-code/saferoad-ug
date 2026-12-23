@@ -21,7 +21,7 @@ The demonstrator includes:
 
 ## Important limitations
 
-All seeded records are fictional. Form submissions and verification changes are in-memory only and disappear when the page is refreshed. No data is sent to a server. There is no authentication, persistent database, organizational access control, server-side audit trail, live map, or connected AI model. Web MAYA is a predefined guidance preview, not a live generative AI service.
+All seeded records are fictional. Form submissions and verification changes are in-memory only and disappear when the page is refreshed. No data is sent to a server. There is no authentication, persistent database, organizational access control, server-side audit trail, live map, route engine, GPS integration, predictive model, offline sync, emergency dispatch, fleet integration or connected AI model. New navigation, risk, emergency and fleet pages are design previews only. Web MAYA is a predefined guidance preview, not a live generative AI service.
 
 Do not enter real personal, vehicle-identifying, medical or sensitive incident data. This is not an official reporting channel or emergency service.
 
@@ -29,7 +29,7 @@ Do not enter real personal, vehicle-identifying, medical or sensitive incident d
 
 - [Web foundation and target architecture](docs/WEB-FOUNDATION.md)
 - [Web MAYA integration specification](docs/WEB-MAYA-INTEGRATION.md)
-- [Deployment gate and CEO handover](docs/DEPLOYMENT-GATE.md)
+- [Deployment gate and CEO handover](docs/DEPLOYMENT-GATE.md)\n- [National mobility product blueprint](docs/NATIONAL-MOBILITY-PRODUCT-BLUEPRINT.md)
 
 ## Deployment
 
