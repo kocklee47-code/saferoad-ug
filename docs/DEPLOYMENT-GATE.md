@@ -8,7 +8,9 @@ The web foundation is committed to the development branch only. No production de
 
 Before publishing even a public demonstrator:
 - [ ] Review the page on mobile and desktop browsers.
-- [ ] Verify all navigation, sample report, CSV export, filter, queue and MAYA preview interactions.\n- [ ] Verify the new Navigation, Predictive Risk, Emergency Network and Fleet pages retain their non-operational disclosures.\n- [ ] Confirm the route preview does not claim to calculate routes, the risk preview does not emit real risk scores, and the SOS preview does not transmit or dispatch.
+- [ ] Verify all navigation, sample report, CSV export, filter, queue and MAYA preview interactions.
+- [ ] Verify the new Navigation, Predictive Risk, Emergency Network and Fleet pages retain their non-operational disclosures.
+- [ ] Confirm the route preview does not claim to calculate routes, the risk preview does not emit real risk scores, and the SOS preview does not transmit or dispatch.
 - [ ] Confirm no real personal data or live incident reports are present.
 - [ ] Confirm the public-facing notice clearly says synthetic data and not an official government service.
 - [ ] Review accessibility, keyboard navigation, contrast and error handling.
@@ -30,7 +32,11 @@ These are not optional for real operational reporting:
 - [ ] Security testing and operational monitoring.
 - [ ] Deployment, rollback and backup restoration rehearsal.
 
-## Expanded capability gate\n\nThe new feature pages are concept previews only. Before any corresponding public service is enabled, complete the relevant mapping-data licensing and quality review, routing validation, offline sync testing, predictive-model validation, responder agreements and drills, medical-data privacy review, fleet contracts and security assessment. See [National Mobility Product Blueprint](NATIONAL-MOBILITY-PRODUCT-BLUEPRINT.md).\n\n## CEO decision point
+## Expanded capability gate
+
+The new feature pages are concept previews only. Before any corresponding public service is enabled, complete the relevant mapping-data licensing and quality review, routing validation, offline sync testing, predictive-model validation, responder agreements and drills, medical-data privacy review, fleet contracts and security assessment. See [National Mobility Product Blueprint](NATIONAL-MOBILITY-PRODUCT-BLUEPRINT.md).
+
+## CEO decision point
 
 The owner is asked to decide only after reviewing the demonstrator:
 1. Whether to authorize publication of a **clearly labelled synthetic-data demonstrator**.
