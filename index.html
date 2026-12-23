@@ -83,6 +83,45 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
 .maya-recent-empty{padding-top:5px}
 @media(max-width:700px){.maya-library-heading{flex-direction:column}.maya-library-heading .maya-primary-action{width:100%}.maya-library-row{padding:11px}.maya-library-row .maya-quiet-action{padding:8px}.maya-recent-list button{font-size:0;justify-content:center}.maya-recent-list button:before{content:"•";font-size:20px}}
 
+
+/* MAYA navigation drawer, compact branded header and chat polish */
+.maya-overlay{flex-direction:column!important;background:#fff!important;color:#20242b!important}
+.maya-shell-head{height:60px;flex:0 0 60px;display:flex;align-items:center;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid #e7eaf0;z-index:4}
+.maya-shell-head>button{width:40px;height:40px;border:0;border-radius:11px;background:transparent;color:#26313e;font-size:23px;display:grid;place-items:center}
+.maya-shell-head>button:hover{background:#f0f3f8}
+.maya-shell-logo{display:flex;align-items:center;justify-content:center}
+.maya-shell-logo .maya-widget-avatar{width:34px;height:34px;font-size:19px;background:#d9272e;color:#fff}
+.maya-shell-head #mayaClose{margin-left:auto;font-size:29px}
+.maya-shell-body{display:flex;flex:1;min-height:0;position:relative;overflow:hidden}
+.maya-app-sidebar{position:absolute;z-index:5;left:0;top:0;bottom:0;width:275px;flex:0 0 275px;transform:translateX(-105%);transition:transform .22s ease;box-shadow:8px 0 28px #15253a18;background:#f3f5f8!important;padding:18px 15px!important}
+.maya-shell-body.sidebar-open .maya-app-sidebar{transform:translateX(0)}
+.maya-app-main{width:100%;height:100%;min-height:0}
+.maya-app-topbar{height:42px;flex-basis:42px;border-bottom:0;padding:0 25px}
+.maya-app-context{font-size:11px;color:#89919c}
+.maya-quick-questions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px auto 0;max-width:700px}
+.maya-quick-questions button{border:1px solid #e0e5ec;background:#f8f9fb;color:#4a5665;border-radius:20px;padding:8px 12px;font-size:11px}
+.maya-quick-questions button:hover{border-color:#d9272e;color:#a51d25;background:#fffafa}
+.maya-widget-compose{gap:9px;border-radius:26px!important;padding:7px 8px 7px 15px!important;min-height:56px}
+.maya-widget-compose textarea{font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif!important;padding:9px 3px!important}
+.maya-widget-compose button{width:42px!important;height:42px!important;flex:0 0 42px;border-radius:50%!important;background:#d9272e!important;color:#fff!important;display:grid;place-items:center;padding:0!important;box-shadow:0 3px 9px #d9272e30}
+.maya-widget-compose button svg{width:21px;height:21px}
+.maya-widget-compose button:disabled{opacity:.55}
+.maya-message{box-shadow:0 1px 2px #1420330b}
+.maya-assistant{border-radius:5px 17px 17px 17px!important}
+.maya-user{border-radius:17px 5px 17px 17px!important}
+.maya-typing{min-height:38px}
+@media(max-width:700px){
+ .maya-shell-head{height:54px;flex-basis:54px;padding:0 11px}
+ .maya-app-sidebar{width:min(82vw,290px);padding:15px 13px!important}
+ .maya-app-topbar{height:32px;flex-basis:32px;padding:0 13px}
+ .maya-start-grid{grid-template-columns:1fr!important;gap:8px!important}
+ .maya-start-grid button{min-height:72px;padding:12px 14px}
+ .maya-quick-questions{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;width:100%;padding:2px 0 8px}
+ .maya-quick-questions button{flex:0 0 auto}
+ .maya-workspace{padding:17px 15px}
+ .maya-widget-compose{width:calc(100% - 20px)!important;margin-bottom:7px}
+}
+
 </style>
 <script src="maya-config.js"></script>
 </head>
@@ -190,6 +229,8 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
 <nav class="mobile-bottom-nav" aria-label="Quick navigation"><button data-bottom-page="overview">⌂<small>Home</small></button><button data-bottom-page="map">⌖<small>Map</small></button><button data-bottom-page="reports">＋<small>Report</small></button><button data-bottom-page="navigation">⇢<small>Routes</small></button><button id="bottomMenuBtn">☰<small>Menu</small></button></nav>
 <button class="maya-fab" id="mayaFab" type="button" aria-label="Open MAYA assistant"><span class="maya-fab-avatar">M</span><span class="maya-fab-label">MAYA</span></button>
 <section class="maya-overlay" id="mayaOverlay" aria-label="MAYA Web experience" aria-hidden="true">
+  <header class="maya-shell-head"><button type="button" id="mayaMenuToggle" aria-label="Open MAYA controls" aria-expanded="false">☰</button><div class="maya-shell-logo"><span class="maya-widget-avatar">M</span></div><button type="button" id="mayaClose" aria-label="Close MAYA">×</button></header>
+  <div class="maya-shell-body">
   <aside class="maya-app-sidebar">
     <div class="maya-app-brand"><span class="maya-widget-avatar">M</span><span><b>MAYA</b><small>INTELLIGENT ASSISTANT</small></span></div>
     <button class="maya-new-chat" id="mayaNewChat" type="button"><span>＋</span> New chat</button>
@@ -203,7 +244,7 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
     <div class="maya-sidebar-foot">Web MAYA · Integrated experience</div>
   </aside>
   <div class="maya-app-main">
-    <header class="maya-app-topbar"><div class="maya-mobile-brand"><span class="maya-widget-avatar">M</span><b>MAYA</b><small>INTELLIGENT ASSISTANT</small></div><span class="maya-app-context">SafeRoad UG workspace</span><button id="mayaClose" type="button" aria-label="Close MAYA">×</button></header>
+    <header class="maya-app-topbar"><span class="maya-app-context">Your MAYA workspace</span></header>
     <div class="maya-provider-note">When enabled, messages are sent to a third-party AI provider. Do not share medical details, precise location, passwords or identifying information. Emergency advice does not wait for AI.</div>
     <main class="maya-workspace">
       <section class="maya-welcome" id="mayaWelcome">
@@ -215,12 +256,14 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
           <button type="button" data-maya-prompt="Research and explain a road-safety topic relevant to Uganda."><b>Research and discover</b><span>Investigate topics and understand information.</span></button>
           <button type="button" data-maya-prompt="Help me plan and build a SafeRoad UG product feature."><b>Build something</b><span>Get help with code, products and projects.</span></button>
         </div>
+        <div class="maya-quick-questions" aria-label="Quick questions"><button type="button" data-maya-prompt="Hello MAYA, what can you help me with?">What can you do?</button><button type="button" data-maya-prompt="What is SafeRoad UG and what does it currently do?">What is SafeRoad?</button><button type="button" data-maya-prompt="How do I report a road-safety observation?">How do I report?</button><button type="button" data-maya-prompt="Is SafeRoad UG officially approved by the government?">Is it official?</button></div>
       </section>
       <section class="maya-library-view" id="mayaLibraryView" hidden></section>
       <div class="maya-widget-messages" id="mayaWidgetMessages" aria-live="polite" hidden></div>
     </main>
-    <form class="maya-widget-compose" id="mayaWidgetForm"><textarea id="mayaWidgetInput" rows="1" maxlength="500" placeholder="Message MAYA..." aria-label="Message MAYA"></textarea><button type="submit" id="mayaSend" aria-label="Send message">↑</button></form>
+    <form class="maya-widget-compose" id="mayaWidgetForm"><textarea id="mayaWidgetInput" rows="1" maxlength="500" placeholder="Message MAYA..." aria-label="Message MAYA"></textarea><button type="submit" id="mayaSend" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
     <div class="maya-disclaimer">MAYA can make mistakes. Verify important information.</div>
+  </div>
   </div>
 </section>
 <div class="toast" id="toast" role="status"></div>
@@ -311,7 +354,7 @@ render();$('#when').value=new Date().toISOString().slice(0,10);
   // SOS controls: calls are user-initiated dialler links; SMS is prefilled and must be sent by user.
   document.getElementById('prepareSosSms')?.addEventListener('click',()=>{const profile=document.getElementById('medicalProfile').value.trim();let body='Emergency assistance requested. ';if(profile)body+='Optional medical note: '+profile+'. ';if(navigator.geolocation){const msg=document.getElementById('sosResult');msg.textContent='Requesting one-time location permission…';navigator.geolocation.getCurrentPosition(p=>{const link='https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude;body+='My approximate location: '+link+'. ';document.getElementById('sosMessage').value=body;document.getElementById('sendSosSms').href='sms:?body='+encodeURIComponent(body);msg.textContent='SMS prepared. Review it and manually press Send in your messaging app. SafeRoad has not sent it.';},()=>{document.getElementById('sosMessage').value=body+'Location unavailable.';document.getElementById('sendSosSms').href='sms:?body='+encodeURIComponent(body+'Location unavailable.');msg.textContent='Location unavailable or denied. You can still open the SMS app without a location.'},{timeout:9000,maximumAge:30000})}else{document.getElementById('sosMessage').value=body+'Location unavailable.';document.getElementById('sendSosSms').href='sms:?body='+encodeURIComponent(body);}});
   // MAYA Web workspace: session-only conversations, functional demo libraries and theme-aware UI.
-  const fab=document.getElementById('mayaFab'),panel=document.getElementById('mayaOverlay'),close=document.getElementById('mayaClose'),input=document.getElementById('mayaWidgetInput'),form=document.getElementById('mayaWidgetForm'),messages=document.getElementById('mayaWidgetMessages'),send=document.getElementById('mayaSend');
+  const fab=document.getElementById('mayaFab'),panel=document.getElementById('mayaOverlay'),close=document.getElementById('mayaClose'),menuToggle=document.getElementById('mayaMenuToggle'),shellBody=panel.querySelector('.maya-shell-body'),input=document.getElementById('mayaWidgetInput'),form=document.getElementById('mayaWidgetForm'),messages=document.getElementById('mayaWidgetMessages'),send=document.getElementById('mayaSend');
   const API_URL=window.SR_MAYA_API_URL||'';
   const welcome=document.getElementById('mayaWelcome'),libraryView=document.getElementById('mayaLibraryView'),recentList=document.getElementById('mayaRecentList');
   const chats=[];const projects=[];const files=[];let currentChat=null;let activeView='chats';let typingNode=null;
@@ -342,13 +385,31 @@ render();$('#when').value=new Date().toISOString().slice(0,10);
   function openMaya(){panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>input.focus(),100);bindVisualViewport()}
   function closeMaya(){panel.classList.remove('open','keyboard-open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';input.blur();unbindVisualViewport();fab.focus()}
   fab?.addEventListener('click',openMaya);close?.addEventListener('click',closeMaya);
+  function toggleMayaControls(force){const open=typeof force==='boolean'?force:!shellBody.classList.contains('sidebar-open');shellBody.classList.toggle('sidebar-open',open);menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Close MAYA controls':'Open MAYA controls')}
+  menuToggle?.addEventListener('click',()=>toggleMayaControls());
+  panel.querySelectorAll('[data-maya-view]').forEach(b=>b.addEventListener('click',()=>toggleMayaControls(false)));
+  document.addEventListener('click',e=>{if(panel.classList.contains('open')&&shellBody.classList.contains('sidebar-open')&&!e.target.closest('.maya-app-sidebar')&&!e.target.closest('#mayaMenuToggle'))toggleMayaControls(false)});
   function bindVisualViewport(){if(!window.visualViewport||panel._vvUpdate)return;const update=()=>{const vv=window.visualViewport;const keyboard=window.innerWidth<=900&&(window.innerHeight-vv.height)>120&&document.activeElement===input;panel.classList.toggle('keyboard-open',keyboard);if(keyboard){panel.style.height=Math.max(300,Math.round(vv.height*0.68))+'px';panel.style.top='0'}else{panel.style.height='';panel.style.top=''}};window.visualViewport.addEventListener('resize',update);window.visualViewport.addEventListener('scroll',update);panel._vvUpdate=update;update()}
   function unbindVisualViewport(){if(!window.visualViewport||!panel._vvUpdate)return;window.visualViewport.removeEventListener('resize',panel._vvUpdate);window.visualViewport.removeEventListener('scroll',panel._vvUpdate);panel._vvUpdate=null;panel.style.height='';panel.style.top=''}
   input?.addEventListener('focus',bindVisualViewport);input?.addEventListener('blur',()=>{if(!window.visualViewport)panel.classList.remove('keyboard-open')});
   function addMayaMessage(text,role,store=true){welcome.hidden=true;libraryView.hidden=true;messages.hidden=false;const d=document.createElement('div');d.className='maya-message '+(role==='user'?'maya-user':'maya-assistant');d.textContent=text;messages.appendChild(d);messages.scrollTop=messages.scrollHeight;if(store&&currentChat)currentChat.messages.push({role,content:text});return d}
   function setTyping(on){if(on&&!typingNode){typingNode=document.createElement('div');typingNode.className='maya-message maya-assistant maya-typing';typingNode.innerHTML='<i></i><i></i><i></i>';messages.appendChild(typingNode);messages.scrollTop=messages.scrollHeight}else if(!on&&typingNode){typingNode.remove();typingNode=null}}
   function emergencyReply(q){return /emergency|crash|collision|injur|bleed|unconscious|help me|sos|ambulance/i.test(q)?'If someone is in immediate danger in Uganda, use your phone to call 999 or 112 now. Do not wait for MAYA. If safe, move away from traffic, do not move a seriously injured person unless there is immediate danger, and ask a nearby person to help. SafeRoad has not contacted emergency services.':''}
-  async function sendMaya(q){if(!currentChat)newChat(false);if(currentChat.messages.length===0)currentChat.title=titleFor(q);addMayaMessage(q,'user');renderRecent();const history=currentChat.messages.slice(-6);const emergency=emergencyReply(q);if(emergency){addMayaMessage(emergency,'assistant');return}setTyping(true);send.disabled=true;let reply='';try{if(!API_URL)throw new Error('MAYA AI endpoint is not configured');const payload={messages:history.map(m=>({role:m.role,content:m.content}))};const res=await fetch(API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(18000)});if(!res.ok)throw new Error('AI service unavailable');const data=await res.json();reply=String(data.reply||'').slice(0,1800);if(!reply)throw new Error('Empty AI response')}catch(e){reply=answer(q)+'\n\nAI is unavailable or not configured. This is predefined SafeRoad guidance. Do not include sensitive information in chat.'}finally{setTyping(false);send.disabled=false}addMayaMessage(reply,'assistant')}
+  function commonReply(q){
+    const t=String(q||'').toLowerCase().trim().replace(/[!?.,]+$/,'');
+    if(/^(hi|hello|hey|heya|good morning|good afternoon|good evening|howdy|salaam|assalamu alaikum)(\\b|$)/.test(t))return 'Hello! I’m MAYA, your intelligent assistant. What would you like help with today? You can ask me about SafeRoad UG, road safety, planning, writing, research or building a feature.';
+    if(/^(how are you|how are you doing|you good|what is up|whats up)$/.test(t))return 'I’m ready to help. What are we working on today?';
+    if(/^(thanks|thank you|thx|appreciate it|nice one)$/.test(t))return 'You’re welcome! What else would you like to work on?';
+    if(/^(who are you|what are you|what is maya|tell me about yourself)$/.test(t))return 'I’m MAYA, the intelligent assistant integrated into SafeRoad UG. This web version is currently a demonstrator: its chat history lasts only for this browser session, and a live AI service is not configured yet.';
+    if(/^(what can you do|what can you help me with|help)$/.test(t))return 'I can help explain SafeRoad UG, road-safety concepts, incident reporting and verification workflows, brainstorm features, plan projects, and help with writing or technical work. Some answers in this preview are predefined; live AI, web research and file analysis are not connected yet.';
+    if(/safe.?road|this platform|this app/.test(t)&&/(what|about|do|purpose|work)/.test(t))return 'SafeRoad UG is an independently developed road-safety intelligence demonstrator for Uganda. It explores reporting, verification, risk mapping and related workflows. Its displayed records are synthetic; it is not an official government service or an approved government platform.';
+    if(/government|official|approved|endorsed|partnered/.test(t))return 'No. SafeRoad UG is independently developed and is not government-approved, endorsed or partnered. This demonstrator is not an official reporting channel.';
+    if(/how.*report|report.*incident/.test(t))return 'Open Report an incident in SafeRoad, choose the area and observation category, enter the date and risk level, then describe what was observed. Avoid names, medical details and other sensitive information. In this demo, submissions stay in this browser session and are not sent to an authority.';
+    if(/maya.*(remember|history)|chat history|remember.*chat/.test(t))return 'Chats are kept in memory while this browser tab remains open. Refreshing the tab clears this demo history. Persistent accounts and cross-device chat sync are not implemented.';
+    if(/weather|traffic|route|navigation|directions/.test(t))return 'The current SafeRoad preview does not provide dependable live traffic, weather-aware routing or turn-by-turn navigation. Treat map and route features as demonstrations, not navigation instructions.';
+    return '';
+  }
+  async function sendMaya(q){if(!currentChat)newChat(false);if(currentChat.messages.length===0)currentChat.title=titleFor(q);addMayaMessage(q,'user');renderRecent();const history=currentChat.messages.slice(-6);const emergency=emergencyReply(q);if(emergency){addMayaMessage(emergency,'assistant');return}const familiar=commonReply(q);if(familiar){setTyping(true);send.disabled=true;setTimeout(()=>{setTyping(false);send.disabled=false;addMayaMessage(familiar,'assistant')},420);return}setTyping(true);send.disabled=true;let reply='';try{if(!API_URL)throw new Error('MAYA AI endpoint is not configured');const payload={messages:history.map(m=>({role:m.role,content:m.content}))};const res=await fetch(API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(18000)});if(!res.ok)throw new Error('AI service unavailable');const data=await res.json();reply=String(data.reply||'').slice(0,1800);if(!reply)throw new Error('Empty AI response')}catch(e){reply=answer(q)+'\n\nAI is unavailable or not configured. This is predefined SafeRoad guidance. Do not include sensitive information in chat.'}finally{setTyping(false);send.disabled=false}addMayaMessage(reply,'assistant')}
   form?.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q||q.length>500)return;input.value='';input.style.height='auto';if(activeView!=='chats')showMayaView('chats');sendMaya(q)});
   input?.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'});
   input?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
