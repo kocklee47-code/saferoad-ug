@@ -45,13 +45,16 @@ The product direction now includes a Uganda-first mapping and navigation platfor
 
 ## Delivery phases
 
-1. Web demonstrator foundation — implemented in this branch.
+1. Web demonstrator foundation and capability concept previews — committed in this branch; browser testing pending.
 2. Front-end quality and accessibility review — pending.
-3. Backend/API and identity foundation — pending.
-4. Persistent reporting, verification, audit and organization isolation — pending.
-5. Production geospatial analytics and MAYA model integration — pending.
-6. Security, privacy, operational and institutional-readiness reviews — pending.
-7. Deployment approval and release — owner decision required.
+3. Backend/API, identity, persistence and audit foundation — pending.
+4. Licensed map data, geospatial search, routing and offline sync — pending.
+5. Verified hazard intelligence and exposure-aware risk model — pending.
+6. Responder partnerships, dispatch protocols, medical-data safeguards and field drills — pending.
+7. Fleet integrations and commercial governance — pending.
+8. Secure MAYA model gateway and authorized tools — pending.
+9. Security, privacy, operational and institutional-readiness reviews — pending.
+10. Deployment approval and release — owner decision required.
 
 ## Release claims
 
