@@ -157,7 +157,25 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
 .maya-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left;margin-top:20px}.maya-settings-card{border:1px solid #e1e5eb;border-radius:12px;padding:15px;background:#fff}.maya-settings-card>b{font-size:13px}.maya-settings-card p,.maya-settings-foot{font-size:11px;color:#78818d;line-height:1.6}.maya-settings-card select{width:100%;padding:9px;border:1px solid #dce1e8;border-radius:8px;background:#fff;color:#27303a}.maya-setting-toggle{display:flex;align-items:center;gap:8px;font-size:12px}.maya-quiet-action{border:1px solid #dce1e8;background:#fff;color:#45515e;border-radius:8px;padding:8px 10px;font-size:11px}
 .maya-overlay[data-appearance="dark"] .maya-app-main,.maya-overlay[data-appearance="dark"] .maya-workspace{background:#17231c;color:#e8f0eb}.maya-overlay[data-appearance="dark"] .maya-welcome h1{color:#e8f0eb}.maya-overlay[data-appearance="dark"] .maya-start-grid button,.maya-overlay[data-appearance="dark"] .maya-settings-card,.maya-overlay[data-appearance="dark"] .maya-widget-compose{background:#1e3026;color:#e8f0eb;border-color:#3a5144}.maya-overlay[data-appearance="dark"] .maya-start-grid span,.maya-overlay[data-appearance="dark"] .maya-settings-card p{color:#a8b9af}.maya-overlay[data-appearance="dark"] .maya-widget-compose textarea{color:#e8f0eb}
 @media(max-width:700px){.maya-settings-grid{grid-template-columns:1fr}.maya-attach-button{width:34px;height:34px;flex-basis:34px}}
-.maya-citations{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #dfe4eb}.maya-citations a{font-size:11px;color:#1769c2;text-decoration:underline;overflow-wrap:anywhere}</style>
+.maya-citations{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #dfe4eb}.maya-citations a{font-size:11px;color:#1769c2;text-decoration:underline;overflow-wrap:anywhere}
+/* MAYA identity and navigation refresh */
+.maya-overlay .maya-shell-head{background:#101b2d!important;border-bottom:1px solid #263b58!important}
+.maya-overlay .maya-shell-head>button{color:#f7faff!important}
+.maya-overlay .maya-shell-head>button:hover{background:#1b2d46!important}
+.maya-overlay .maya-shell-logo-copy b,.maya-overlay .maya-app-brand b{color:#fff!important}
+.maya-overlay .maya-shell-logo-copy small{color:#2f8cff!important}
+.maya-overlay .maya-widget-avatar,.maya-overlay .maya-shell-logo .maya-widget-avatar,.maya-overlay .maya-app-brand .maya-widget-avatar,.maya-overlay .maya-welcome-mark{background:#1683ff!important;color:#fff!important;box-shadow:0 6px 20px #1683ff35}
+.maya-overlay .maya-app-sidebar{background:#101b2d!important;border-right:1px solid #263b58!important}
+.maya-overlay .maya-new-chat{background:#172840!important;border:1px solid #294568!important;color:#fff!important}
+.maya-overlay .maya-new-chat:hover{background:#203956!important;border-color:#1683ff!important}
+.maya-overlay .maya-app-nav button,.maya-overlay .maya-recent-list button{color:#d5dfed!important}
+.maya-overlay .maya-app-nav button.active,.maya-overlay .maya-app-nav button:hover,.maya-overlay .maya-recent-list button.active{background:#18385f!important;color:#fff!important}
+.maya-overlay .maya-nav-icon{display:inline-flex;align-items:center;justify-content:center;min-width:20px;color:#2f8cff!important;font-size:16px;font-weight:800}
+.maya-overlay .maya-new-chat .maya-nav-icon{font-size:20px}
+.maya-overlay .maya-recent-label{display:flex;align-items:center;gap:9px;color:#2f8cff!important;font-size:10px;letter-spacing:1.3px;font-weight:900;padding:0 11px;margin-top:2px}
+.maya-overlay .maya-recent-empty{color:#aab8ca!important;padding:8px 11px;font-size:11px}
+.maya-overlay .maya-sidebar-foot{color:#9fb1c8!important;border-top:1px solid #263b58!important}
+</style>
 <script src="maya-config.js"></script>
 </head>
 <body>
@@ -266,18 +284,17 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
 <section class="maya-overlay" id="mayaOverlay" aria-label="MAYA Web experience" aria-hidden="true">
   <header class="maya-shell-head"><button type="button" id="mayaMenuToggle" aria-label="Open MAYA controls" aria-expanded="false">☰</button><div class="maya-shell-logo"><span class="maya-widget-avatar">M</span><span class="maya-shell-logo-copy"><b>MAYA</b><small>INTELLIGENT ASSISTANT</small></span></div><button type="button" id="mayaClose" aria-label="Close MAYA">×</button></header>
   <div class="maya-shell-body">
-  <aside class="maya-app-sidebar">
+  <aside class="maya-app-sidebar" aria-label="MAYA navigation">
     <div class="maya-app-brand"><span class="maya-widget-avatar">M</span><span class="maya-app-brand-copy"><b>MAYA</b></span></div>
-    <div class="maya-section-label">WORKSPACE</div>
-    <button class="maya-new-chat" id="mayaNewChat" type="button"><span>＋</span> New chat</button>
+    <button class="maya-new-chat" id="mayaNewChat" type="button"><span class="maya-nav-icon" aria-hidden="true">＋</span><span>New chat</span></button>
     <nav class="maya-app-nav" aria-label="MAYA workspace">
-      <button class="active" type="button" data-maya-view="chats">▤ <span>Chats</span></button>
-      <button type="button" data-maya-view="projects">▦ <span>Projects</span></button>
-      <button type="button" data-maya-view="files">▧ <span>Files</span></button>
-      <button type="button" data-maya-view="settings">⚙ <span>Settings</span></button>
+      <button class="active" type="button" data-maya-view="chats"><span class="maya-nav-icon" aria-hidden="true">▤</span><span>Chats</span></button>
+      <button type="button" data-maya-view="projects"><span class="maya-nav-icon" aria-hidden="true">▦</span><span>Projects</span></button>
+      <button type="button" data-maya-view="files"><span class="maya-nav-icon" aria-hidden="true">▧</span><span>Files</span></button>
+      <button type="button" data-maya-view="settings"><span class="maya-nav-icon" aria-hidden="true">⚙</span><span>Settings</span></button>
     </nav>
-    <div class="maya-recent-label">RECENT</div>
-    <div class="maya-recent-list" id="mayaRecentList"><button type="button" class="active" data-maya-view="chats">SafeRoad assistance</button></div>
+    <div class="maya-recent-label"><span class="maya-nav-icon" aria-hidden="true">◷</span><span>RECENT</span></div>
+    <div class="maya-recent-list" id="mayaRecentList"><button type="button" class="active" data-maya-view="chats"><span class="maya-nav-icon" aria-hidden="true">◷</span><span>SafeRoad assistance</span></button></div>
     <div class="maya-sidebar-foot">Web MAYA · Integrated experience</div>
   </aside>
   <div class="maya-app-main">
@@ -402,7 +419,7 @@ render();$('#when').value=new Date().toISOString().slice(0,10);
   function loadMaya(){if(localStorage.getItem('maya-memory-preference')!=='local')return;try{for(const c of JSON.parse(localStorage.getItem('maya-chats')||'[]'))if(c&&typeof c.title==='string'&&Array.isArray(c.messages))chats.push(c);for(const p of JSON.parse(localStorage.getItem('maya-projects')||'[]'))if(p&&typeof p.name==='string')projects.push(p);for(const f of JSON.parse(localStorage.getItem('maya-files')||'[]'))if(f&&typeof f.name==='string')files.push(f)}catch(e){}}
   function newChat(focus=true){const chat={id:makeId(),title:'New chat',messages:[],createdAt:Date.now()};chats.unshift(chat);currentChat=chat;persistMaya();renderRecent();renderChat();showMayaView('chats');if(focus)input.focus();return chat}
   function titleFor(text){const t=String(text||'').trim().replace(/\s+/g,' ');return t.length>29?t.slice(0,29)+'…':(t||'New chat')}
-  function renderRecent(){recentList.innerHTML=chats.length?chats.slice(0,12).map(c=>'<button type="button" data-chat-id="'+c.id+'" class="'+(currentChat&&c.id===currentChat.id?'active':'')+'">'+safeText(c.title)+'</button>').join(''):'<div class="maya-recent-empty">Your conversations will appear here.</div>'}
+  function renderRecent(){recentList.innerHTML=chats.length?chats.slice(0,12).map(c=>'<button type="button" data-chat-id="'+c.id+'" class="'+(currentChat&&c.id===currentChat.id?'active':'')+'"><span class="maya-nav-icon" aria-hidden="true">◷</span><span>'+safeText(c.title)+'</span></button>').join(''):'<div class="maya-recent-empty">Your conversations will appear here.</div>'}
   function renderChat(){messages.innerHTML='';if(!currentChat){welcome.hidden=false;messages.hidden=true;return}currentChat.messages.forEach(m=>addMayaMessage(m.content,m.role,false,m.citations||[]));const has=currentChat.messages.length>0;welcome.hidden=has;messages.hidden=!has;renderRecent()}
   function showMayaView(view){activeView=view;document.querySelectorAll('[data-maya-view]').forEach(b=>b.classList.toggle('active',b.dataset.mayaView===view));libraryView.hidden=true;messages.hidden=true;welcome.hidden=true;if(view==='chats'){if(!currentChat){welcome.hidden=false;messages.hidden=true}else{renderChat()}return}libraryView.hidden=false;if(view==='projects')renderProjects();else if(view==='files')renderFiles();else if(view==='settings')renderSettings()}
   function renderProjects(){libraryView.className='maya-library-view maya-library-page';libraryView.innerHTML='<div class="maya-library-heading"><div><span class="maya-library-kicker">WORKSPACES</span><h2>Projects</h2><p>Organise related work in separate project spaces. Projects are kept locally only when local history is enabled in Settings.</p></div><button type="button" class="maya-primary-action" id="mayaCreateProject">＋ New project</button></div><div class="maya-library-list" id="mayaProjectList"></div><form class="maya-inline-form" id="mayaProjectForm" hidden><label for="mayaProjectName">Project name</label><input id="mayaProjectName" maxlength="60" placeholder="e.g. SafeRoad roadmap" required><label for="mayaProjectDescription">Description <span>(optional)</span></label><textarea id="mayaProjectDescription" maxlength="240" rows="2" placeholder="What is this project about?"></textarea><div class="maya-form-actions"><button type="button" class="maya-quiet-action" id="mayaCancelProject">Cancel</button><button type="submit" class="maya-primary-action">Create project</button></div></form>';
