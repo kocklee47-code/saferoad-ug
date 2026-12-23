@@ -31,8 +31,8 @@ body.dark .topbar{background:#14231cdd}body.dark .btn.secondary,body.dark .field
 @media(max-width:700px){.maya-app-sidebar{width:76px;flex-basis:76px;padding:13px 7px;gap:13px;align-items:center}.maya-app-brand{padding:0;justify-content:center}.maya-app-brand>span:last-child,.maya-new-chat{font-size:0}.maya-new-chat{width:48px;height:43px;justify-content:center;padding:0}.maya-new-chat span{font-size:22px}.maya-app-nav{width:100%}.maya-app-nav button{justify-content:center;padding:11px 4px;font-size:17px}.maya-app-nav button span{display:none}.maya-recent-label,.maya-recent-list,.maya-sidebar-foot{display:none}.maya-app-topbar{height:55px;flex-basis:55px;padding:0 12px}.maya-mobile-brand{display:flex;align-items:center;gap:7px}.maya-mobile-brand .maya-widget-avatar{width:28px;height:28px;font-size:15px}.maya-mobile-brand b{font-size:14px}.maya-mobile-brand small{font-size:8px;color:#87909c;letter-spacing:.5px}.maya-app-context{display:none}.maya-provider-note{font-size:9px;padding:7px 10px}.maya-workspace{padding:22px 13px}.maya-start-grid{grid-template-columns:1fr;gap:9px}.maya-start-grid button{min-height:0;padding:13px}.maya-welcome>p{margin-bottom:20px}.maya-widget-compose{width:calc(100% - 20px);margin-bottom:6px}.maya-disclaimer{font-size:9px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}.maya-widget-messages{padding:14px 3px}.maya-message{max-width:92%}}
 
 /* MAYA identity, responsive controls and SafeRoad theme inheritance */
-:root{--maya-red:#d9272e;--maya-blue:#2469c7;--maya-ink:#20242b;--maya-muted:#78818d;--maya-line:#e1e5eb;--maya-surface:#fff;--maya-sidebar:#f0f2f5;--maya-soft:#f3f5f7}
-body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-surface:#18261f;--maya-sidebar:#101b16;--maya-soft:#23372c}
+:root{--maya-red:#d9272e;--maya-blue:#2469c7;--maya-ink:#20242b;--maya-muted:#78818d;--maya-line:#e1e5eb;--maya-surface:#fff;--maya-sidebar:#f0f2f5;--maya-soft:#f3f5f7;--maya-selected:#e1e8f2;--maya-icon-bg:#fbe9e9;--maya-user-bubble:#e5efff}
+body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-surface:#18261f;--maya-sidebar:#101b16;--maya-soft:#23372c;--maya-selected:#203e30;--maya-icon-bg:#3b2528;--maya-user-bubble:#244565}
 .maya-overlay{background:var(--paper)!important;color:var(--ink)!important}
 .maya-app-sidebar{background:var(--maya-sidebar)!important;border-color:var(--maya-line)!important;color:var(--ink)}
 .maya-app-main{background:var(--maya-surface)!important;color:var(--ink)}
@@ -43,14 +43,14 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
 .maya-new-chat,.maya-start-grid button,.maya-widget-compose,.maya-inline-form{background:var(--maya-surface)!important;color:var(--ink)!important;border-color:var(--maya-line)!important}
 .maya-new-chat span{color:var(--maya-blue)!important}
 .maya-app-nav button,.maya-recent-list button{color:var(--maya-muted)!important}
-.maya-app-nav button.active,.maya-app-nav button:hover,.maya-recent-list button.active{background:color-mix(in srgb,var(--maya-blue) 14%,var(--maya-surface))!important;color:var(--maya-blue)!important}
+.maya-app-nav button.active,.maya-app-nav button:hover,.maya-recent-list button.active{background:var(--maya-selected)!important;color:var(--maya-blue)!important}
 .maya-app-topbar{border-color:var(--maya-line)!important}
 .maya-app-topbar #mayaClose{color:var(--ink)!important}
 .maya-provider-note{background:color-mix(in srgb,#d49a2a 13%,var(--maya-surface))!important;color:var(--ink)!important;border-color:var(--maya-line)!important}
 .maya-start-grid button{box-shadow:0 4px 15px #0000000a!important}
 .maya-start-grid button:hover{border-color:var(--maya-blue)!important;background:var(--maya-soft)!important}
 .maya-widget-messages .maya-assistant{background:var(--maya-soft)!important;border-color:var(--maya-line)!important;color:var(--ink)!important}
-.maya-widget-messages .maya-user{background:color-mix(in srgb,var(--maya-blue) 17%,var(--maya-surface))!important;color:var(--ink)!important}
+.maya-widget-messages .maya-user{background:var(--maya-user-bubble)!important;color:var(--ink)!important}
 .maya-widget-compose{box-shadow:0 5px 22px #0000000d!important}
 .maya-widget-compose textarea{background:transparent!important;color:var(--ink)!important}
 .maya-widget-compose button,.maya-primary-action{background:var(--maya-blue)!important;color:#fff!important;border:0!important}
@@ -64,7 +64,7 @@ body.dark{--maya-ink:#e8f0eb;--maya-muted:#a8b9af;--maya-line:#34463d;--maya-sur
 .maya-quiet-action{background:var(--maya-surface);border:1px solid var(--maya-line);color:var(--ink)}
 .maya-library-list{display:grid;gap:9px}
 .maya-library-row{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--maya-line);border-radius:12px;background:var(--maya-surface)}
-.maya-library-row-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--maya-red) 11%,var(--maya-surface));color:var(--maya-red);font-size:19px;flex:0 0 auto}
+.maya-library-row-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:var(--maya-icon-bg);color:var(--maya-red);font-size:19px;flex:0 0 auto}
 .maya-library-row>div{min-width:0;flex:1}
 .maya-library-row b,.maya-library-row small{display:block;overflow-wrap:anywhere}
 .maya-library-row b{font-size:13px;color:var(--ink)}
