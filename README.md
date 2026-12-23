@@ -29,7 +29,8 @@ Do not enter real personal, vehicle-identifying, medical or sensitive incident d
 
 - [Web foundation and target architecture](docs/WEB-FOUNDATION.md)
 - [Web MAYA integration specification](docs/WEB-MAYA-INTEGRATION.md)
-- [Deployment gate and CEO handover](docs/DEPLOYMENT-GATE.md)\n- [National mobility product blueprint](docs/NATIONAL-MOBILITY-PRODUCT-BLUEPRINT.md)
+- [Deployment gate and CEO handover](docs/DEPLOYMENT-GATE.md)
+- [National mobility product blueprint](docs/NATIONAL-MOBILITY-PRODUCT-BLUEPRINT.md)
 
 ## Deployment
 
