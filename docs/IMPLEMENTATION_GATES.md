@@ -5,9 +5,9 @@
 | G0 — Scope and ownership | Phase 1 scope, exclusions, owner and constraints | **RECORDED** |
 | G1 — D1 specification | Controlled R14 candidate, six corrections, source traceability and independent review | **SIX CORRECTION AREAS APPROVED FOR THE R14 WORK; CONSOLIDATED R14 MASTER CANDIDATE NOT APPROVED**; original V1.1 source recovery and independent review remain outstanding |
 | G2 — D2–D10 specifications | API, workflows, roles, security, QA, infrastructure, governance and business specifications | **WORKING CONSOLIDATIONS COMMITTED; GATED PENDING D1 APPROVAL**; open legal/domain decisions remain gated |
-| G3 — Development environment | Supported reproducible environment with DB/dependency setup | **CONFIGURED; CODESPACE LAUNCH AND RUNTIME CHECK REQUIRED** |
+| G3 — Development environment | Supported reproducible environment with DB/dependency setup | **CONFIGURATION CI-VERIFIED; CODESPACE LAUNCH AND RUNTIME CHECK REQUIRED** |
 | G4 — Backend implementation | Models, migrations, APIs, permissions and audit controls | **PARTIAL** — domain schema, forced RLS, capability checks, session auth, report create/read APIs, idempotency and transactional audit/outbox path implemented |
-| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests | **PARTIAL** — 53 tests passed in run 51191903234, including MAYA gateway and web-shell tests; broader product workflows and release testing remain outstanding |
+| G5 — Automated verification | Unit, integration, database, RLS, concurrency, privacy and regression tests | **PARTIAL** — 53/53 tests passed in run 51242914288 on commit `f1733081`; migrations, Django checks and migration-drift checks passed. Broader product workflows and release testing remain outstanding |
 | G6 — Runtime and device verification | Browser/PWA and supported-device tests | **NOT QUALIFIED** — web shell exists; browser/device testing not performed |
 | G7 — Security and operational readiness | Independent review, backup/restore, monitoring, incident response and secrets controls | **NOT STARTED** |
 | G8 — Pilot authorisation | Lawful basis, data governance and written institutional permissions | **NOT AUTHORISED** |
@@ -15,8 +15,8 @@
 
 ## Verified engineering evidence
 
-- GitHub Actions run **51191903234** passed **53 tests** on PostgreSQL 16 / PostGIS 3.4 with Redis, on source commit `dbfb4f168d440a32a3ffe79fb970d2fab086ee8c`.
-- The run applied migrations 0001–0009, passed Django system checks and confirmed no migration drift.
+- GitHub Actions run **51242914288** passed **53/53 tests** on PostgreSQL 16 / PostGIS 3.4 with Redis, on source commit `f1733081e044cdfdb324a40513df0b8de0dfda0c`. All workflow steps succeeded.
+- The run applied migrations 0001–0009, passed Django system checks, verified the least-privilege runtime role and confirmed no migration drift.
 - Tests include report-create, audit/outbox pairing, idempotency replay/conflict, commit-time lease/fencing, MAYA gateway authentication/proxy/validation and web-shell rendering.
 - MAYA backend run **51191407464** passed Python compilation and **4 SafeRoad profile tests**.
 
