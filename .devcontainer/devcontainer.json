@@ -10,6 +10,7 @@
   ],
   "workspaceFolder": "/workspaces/saferoad-ug",
   "shutdownAction": "stopCompose",
+  "overrideCommand": false,
   "remoteUser": "appuser",
   "forwardPorts": [
     8000
