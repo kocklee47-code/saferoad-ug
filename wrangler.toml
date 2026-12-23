@@ -1,0 +1,11 @@
+name = "saferoad-maya"
+main = "maya-worker.js"
+compatibility_date = "2026-12-23"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[vars]
+# Set ALLOWED_ORIGIN to the exact HTTPS origin serving SafeRoad, e.g. https://example.pages.dev
+ALLOWED_ORIGIN = "https://REPLACE-WITH-YOUR-SAFEROAD-ORIGIN"
