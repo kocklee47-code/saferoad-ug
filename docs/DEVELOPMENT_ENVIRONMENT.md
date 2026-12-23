@@ -1,6 +1,6 @@
 # SafeRoad UG — Development Environment and Execution Strategy
 
-**Status:** Zero-budget development configuration committed; owner launch required. No paid resources authorised.
+**Status:** Zero-budget development configuration committed and Backend CI verified on the latest configuration commit; Codespaces launch/runtime verification still required. No paid resources authorised.
 
 ## Owner-reported constraints
 
@@ -16,9 +16,9 @@ The repository now includes:
 - a GitHub Codespaces devcontainer configuration;
 - Docker Compose services for PostgreSQL 16/PostGIS 3.4, Redis, a one-shot migration service and the restricted Django API runtime;
 - a non-superuser runtime login role separate from the migration administrator;
-- CI that creates and verifies the runtime role and runs 53 backend tests. The latest recorded successful run is 51191903234 (53/53) on source commit `dbfb4f168d440a32a3ffe79fb970d2fab086ee8c`; this is CI evidence, not a successful Codespaces launch.
+- CI that creates and verifies the runtime role and runs the backend suite. Latest run **51242914288** passed **53/53 tests** on commit `f1733081e044cdfdb324a40513df0b8de0dfda0c`; migrations 0001–0009, Django system checks and migration-drift checks also passed. This is CI evidence, not a successful Codespaces launch.
 
-The configuration is committed; a Codespace has not been created or runtime-tested by the owner. Launching it requires an owner action in GitHub UI.
+The devcontainer configuration includes the Compose API service, `overrideCommand: false`, and forwarded port 8000. GitHub CI passed on this exact configuration commit. A Codespace has not yet been confirmed launched or runtime-tested; the owner launch/rebuild and browser check remain outstanding.
 
 ## Codespaces cost controls
 
