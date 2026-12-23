@@ -38,3 +38,8 @@
 - No emergency request is automatically sent; calls open the device dialler and SMS is user-reviewed.
 - AI messages may be processed by a third-party provider when configured; medical profile and GPS are excluded from chat history.
 - MAYA Worker rate limiting is best-effort per isolate; production requires a durable/global rate-limit control.
+
+### Final UI/PWA refinements
+- Added a vector app icon to the web manifest and offline shell.
+- Made VisualViewport listener binding idempotent to avoid duplicate resize/scroll handlers.
+- Updated cache version to v5 for this release.

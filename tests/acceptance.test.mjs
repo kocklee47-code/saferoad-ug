@@ -8,5 +8,5 @@ assert.match(html,/id="mayaFab"/);assert.match(html,/id="mayaOverlay"/);assert.d
 assert.match(html,/interactive-widget=resizes-content/);assert.match(html,/data-bottom-page/);assert.match(html,/safeCsvCell/);assert.match(html,/OpenStreetMap/);assert.match(html,/Open-Meteo/);
 assert.match(html,/riskRoadSelect/);assert.match(html,/Northern · West Nile & Karamoja/);assert.match(html,/999/);assert.match(html,/112/);
 assert.match(worker,/@cf\/zai-org\/glm-4\.7-flash/);assert.match(worker,/ALLOWED_ORIGIN/);assert.match(worker,/MAX_PER_WINDOW/);
-assert.match(sw,/CACHE_NAME/);assert.match(sw,/APP_SHELL/);
+assert.match(sw,/CACHE_NAME/);assert.match(html,/id="osmMap"/);assert.match(html,/data-maya-prompt/);assert.match(html,/bindVisualViewport/);assert.match(sw,/APP_SHELL/);
 console.log("SafeRoad static acceptance checks passed.");

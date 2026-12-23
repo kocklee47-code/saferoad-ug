@@ -1,1 +1,1 @@
-{"name":"SafeRoad UG","short_name":"SafeRoad","description":"Uganda road-safety intelligence demonstrator","start_url":"./","scope":"./","display":"standalone","background_color":"#f4f7f4","theme_color":"#10251f","icons":[]}
+{"name":"SafeRoad UG","short_name":"SafeRoad","description":"Uganda road-safety intelligence demonstrator","start_url":"./","scope":"./","display":"standalone","background_color":"#f4f7f4","theme_color":"#10251f","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
