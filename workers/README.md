@@ -1,26 +1,36 @@
 # SafeRoad UG MAYA AI Worker
 
-This is an optional server-side MAYA gateway using Cloudflare Workers AI. It is not deployed by this repository commit.
+Optional server-side chat and text-document analysis gateway for Web MAYA. This Worker is source code only; it has **not been deployed or activated**.
 
-## Model and free-tier note
+## Model and budget
 - Model: `@cf/zai-org/glm-4.7-flash`.
-- Cloudflare's current documentation lists this model and Workers AI on Free and Paid plans. The Free plan currently includes 10,000 Neurons/day; capacity and limits can change. Stop if Cloudflare asks for a paid plan—SafeRoad's budget is UGX 0.
-- No provider API key is stored in this repository. Workers AI is called through the `AI` binding.
+- Uses the Cloudflare Workers AI binding named `AI`.
+- No provider API key or secret belongs in this repository.
+- Stop if deployment requires a paid plan; SafeRoad's authorized budget is UGX 0.
 
 ## Deploy
 1. Create a Cloudflare account and open Workers & Pages.
-2. Use Wrangler from a trusted local/Codespaces environment, or create a Worker in the dashboard and paste `maya-worker.js`.
+2. Deploy `maya-worker.js` as a Worker.
 3. Enable the Workers AI binding named `AI`.
-4. Set the Worker variable `ALLOWED_ORIGIN` to the exact HTTPS origin of the SafeRoad site. Do not use `*`.
-5. Deploy the Worker.
-6. Set `window.SR_MAYA_API_URL` in `maya-config.js` to the deployed Worker URL, then commit that public URL.
-7. Test from the actual SafeRoad origin. A missing endpoint or failed request uses local predefined SafeRoad guidance.
+4. Set `ALLOWED_ORIGIN` to the exact HTTPS origin serving SafeRoad. Do not use `*`.
+5. Set `window.SR_MAYA_API_URL` in `maya-config.js` to the deployed Worker URL.
+6. Test CORS, rate limiting, AI responses and fallback from the actual SafeRoad origin.
 
-## Privacy and controls
-- Accepts only a short array of user/assistant text messages (maximum 6; each up to 500 characters).
-- Rejects extra fields, so location and medical-profile payloads are not accepted.
-- Origin allowlist, 12 requests/minute per isolate/IP best-effort limiter, 420 output-token cap.
-- Emergency prompts are answered locally by the browser before any AI request.
-- User-facing widget discloses third-party AI processing.
-- In-memory rate limiting is best-effort across isolates, not a durable global abuse-control system. Add a managed rate-limiting binding before public production use.
-- AI output is advisory only. It cannot verify, dispatch, diagnose, or authorize actions.
+## Request limits and file handling
+- 1–6 recent messages; each message is limited to 500 characters.
+- Up to 3 attachments per request.
+- Only browser-extracted text is analysed. Each attachment is limited to 8,000 characters and combined extracted text to 12,000 characters.
+- PDF, DOCX and image extraction are not implemented by this Worker. Unsupported files may be listed in the workspace but are not analysed.
+- Unknown top-level request fields are rejected.
+- Origin allowlist, 12 requests/minute per isolate/IP best-effort limiter, bounded request size, 650 output-token cap and `no-store` responses.
+- Emergency prompts are answered locally before the AI request.
+- The browser sends no medical profile or GPS coordinates.
+
+## Web research
+This Worker does **not** browse the live web and does not produce verified citations. `window.SR_MAYA_RESEARCH_URL` is a separate, empty-by-default integration point for a future research service. Do not point it at this chat Worker or represent model-generated references as verified web sources.
+
+## Security and limitations
+- AI provider processing is disclosed in the interface; users should not enter passwords, medical details, precise location or identifiers.
+- The in-memory rate limiter is best-effort across isolates, not a durable global abuse-control system. Add a managed rate-limiting service before public production use.
+- This demonstrator has no authenticated accounts or server-side chat persistence.
+- AI output is advisory only. It cannot verify, dispatch, diagnose, authorize actions or act as an official government service.
