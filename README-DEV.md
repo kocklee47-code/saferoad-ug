@@ -51,7 +51,6 @@ The example administrator password is development-only. Never reuse it outside a
 - `GET /api/v1/reports/` — organisation/capability-scoped, read-only report list.
 - `GET /api/v1/reports/{id}/` — organisation/capability-scoped report detail.
 - `POST /api/v1/reports/` — authenticated, idempotent test/simulated report creation with paired audit/outbox writes.
-- `POST /api/v1/maya/chat/` — authenticated, rate-limited server-side MAYA chat gateway.
 - `GET /` — initial responsive SafeRoad web workspace.
 - `POST /api/v1/maya/chat/` — authenticated, rate-limited server-side MAYA gateway; accepts chat text only.
 
@@ -61,7 +60,7 @@ The API uses Django session authentication. Unauthenticated protected endpoints 
 
 ## Tests
 
-CI runs the full PostgreSQL/PostGIS/Redis test suite. It verifies migrations, the runtime database role, Django system checks, 53 automated tests passed in GitHub Actions run 51191903234 and migration drift. In a local development environment, run tests using the admin database identity because test setup creates synthetic fixtures:
+CI runs the full PostgreSQL/PostGIS/Redis test suite. The latest run **51242914288** passed **53/53 automated tests** on commit `f1733081e044cdfdb324a40513df0b8de0dfda0c`; it also verified the runtime database role, applied migrations, passed Django system checks and confirmed no migration drift. In a local development environment, run tests using the admin database identity because test setup creates synthetic fixtures:
 
 ```bash
 DB_USER=saferoad DB_PASSWORD=local-admin-only-change-me python manage.py test --verbosity 2
