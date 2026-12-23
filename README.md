@@ -17,7 +17,11 @@ The demonstrator includes:
 - illustrative verification queue;
 - schematic, non-geographic risk map;
 - sample analytics with data-quality guardrails;
-- Web MAYA rule-based guidance preview.
+- Web MAYA rule-based guidance preview;
+- navigation and places concept preview;
+- predictive risk model-readiness preview;
+- emergency responder-network workflow preview;
+- fleet and institutional-services concept preview.
 
 ## Important limitations
 
